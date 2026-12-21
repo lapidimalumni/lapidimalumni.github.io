@@ -19,6 +19,9 @@ import path from 'node:path'
 import process from 'node:process'
 import { getTag, LIMITS } from '../../supabase/functions/_shared/tags.ts'
 
+// Works from any folder
+process.chdir(path.resolve(import.meta.dirname, '../..'))
+
 const FILE = path.join('members_do_not_commit', 'profiles.json')
 const DELAY_MS = 150
 const mode = process.argv[2]
