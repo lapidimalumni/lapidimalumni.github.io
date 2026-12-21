@@ -1,0 +1,241 @@
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { corsHeaders, handleCors } from '../_shared/cors.ts'
+import { getServiceClient } from '../_shared/supabase.ts'
+import { TAGS, LIMITS, getTag } from '../_shared/tags.ts'
+import { cleanText, textLength } from '../_shared/text.ts'
+
+const LOOKUPS_PER_DAY = 20
+const MAX_RESULTS = 24
+const DAY_MS = 24 * 60 * 60 * 1000
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
+interface MemberRow {
+  id: string
+  full_name_en: string
+  full_name_he: string
+  cohort_start: number
+  headline: string
+  tags: string[]
+}
+
+const json = (payload: unknown, status = 200) =>
+  new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+
+// Expected refusals. Sent as 200 because supabase-js hides the body of a non-2xx.
+const refuse = (error: 'invalid' | 'limit' | 'too_many_posts') => json({ error })
+
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString()
+
+/** Search words, each with the headline pattern and the tags it stands for. */
+function searchTerms(text: string) {
+  // Same separators as search_members() in schema.sql
+  const split = (s: string) => s.toLowerCase().replace(/[-/|,.()@&:;"'·•]/g, ' ').split(/\s+/).filter(Boolean)
+  return split(text).slice(0, 6).map(word => {
+    // Match from the start of a word ("ai" is not in "chair"), except in
+    // Hebrew, where prefixes attach to the word.
+    const start = /[\u05D0-\u05EA]/.test(word) ? '' : ' '
+    return {
+      like: `%${start}${word.replace(/[\\%_]/g, '\\$&')}%`,
+      tags: TAGS
+        .filter(tag => ` ${split(`${tag.en} ${tag.he} ${tag.aka ?? ''}`).join(' ')}`.includes(start + word))
+        .map(tag => tag.id),
+    }
+  })
+}
+
+serve(async (req) => {
+  const corsResponse = handleCors(req)
+  if (corsResponse) return corsResponse
+
+  try {
+    const body = await req.json()
+    const { session_token, action } = body
+    if (typeof session_token !== 'string' || !UUID.test(session_token)) return json({ error: 'Unauthorized' }, 401)
+
+    const supabase = getServiceClient()
+
+    /** Unwrap a query result; a database error becomes a 500 rather than an empty answer. */
+    // deno-lint-ignore no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const run = async (query: PromiseLike<{ data: any; error: unknown; count?: number | null }>) => {
+      const result = await query
+      if (result.error) throw result.error
+      return result
+    }
+
+    const { data: session } = await run(
+      supabase.from('sessions').select('alumni_id').eq('token', session_token).maybeSingle()
+    )
+    if (!session) return json({ error: 'Unauthorized' }, 401)
+    const me: string = session.alumni_id
+
+    if (action === 'get-profile') {
+      const { data } = await run(
+        supabase.from('alumni').select('email, headline, tags, contact, searchable').eq('id', me).single()
+      )
+      return json({
+        data: {
+          headline: data.headline,
+          tags: data.tags.filter(getTag),
+          contact: data.contact ?? data.email,
+          searchable: data.searchable,
+        },
+      })
+    }
+
+    if (action === 'save-profile') {
+      const headline = cleanText(body.headline)
+      const contact = cleanText(body.contact)
+      const tags = Array.isArray(body.tags) ? [...new Set(body.tags)] : []
+      if (
+        textLength(headline) > LIMITS.headline ||
+        textLength(contact) > LIMITS.contact ||
+        tags.length > LIMITS.tags ||
+        !tags.every(id => typeof id === 'string' && getTag(id)) ||
+        typeof body.searchable !== 'boolean'
+      ) return refuse('invalid')
+
+      const { data: account } = await run(supabase.from('alumni').select('email').eq('id', me).single())
+      const isLoginEmail = contact.toLowerCase() === account.email.toLowerCase()
+      await run(
+        supabase.from('alumni').update({
+          headline,
+          tags,
+          contact: contact && !isLoginEmail ? contact : null,
+          searchable: body.searchable,
+          profile_edited_at: new Date().toISOString(),
+        }).eq('id', me)
+      )
+      return json({ data: { headline, tags, contact: contact || account.email, searchable: body.searchable } })
+    }
+
+    if (action === 'search') {
+      const text = cleanText(body.text).slice(0, 100)
+      const tags = Array.isArray(body.tags) ? body.tags : []
+      if (!tags.every((id: unknown) => typeof id === 'string' && getTag(id))) return refuse('invalid')
+
+      const terms = searchTerms(text)
+      // No "list everyone": something has to be asked for.
+      if (!tags.length && !terms.length) return json({ data: { members: [], total: 0 } })
+
+      const { data: rows } = await run(
+        supabase.rpc('search_members', { p_tags: tags, p_terms: terms, p_limit: MAX_RESULTS })
+      )
+      return json({
+        data: {
+          members: rows.map((m: MemberRow) => ({
+            id: m.id,
+            full_name_en: m.full_name_en,
+            full_name_he: m.full_name_he,
+            cohort_start: m.cohort_start,
+            headline: m.headline,
+            tags: m.tags.filter(getTag),
+          })),
+          total: rows[0]?.total ?? 0,
+        },
+      })
+    }
+
+    // By full name, or by id from a search result or a post (which already show
+    // the full name). Misses count too, so names can't be guessed in bulk.
+    if (action === 'lookup-contact') {
+      const name = cleanText(body.name).slice(0, 100)
+      const memberId = typeof body.member_id === 'string' && UUID.test(body.member_id) ? body.member_id : null
+      if (!memberId && !name.includes(' ')) return refuse('invalid')
+
+      // Record first, count second: parallel requests can't slip past the limit.
+      const { data: entry } = await run(
+        supabase.from('contact_lookups').insert({ alumni_id: me }).select('id').single()
+      )
+      const { count } = await run(
+        supabase.from('contact_lookups').select('id', { count: 'exact', head: true })
+          .eq('alumni_id', me).gt('created_at', daysAgo(1))
+      )
+      if ((count ?? 0) > LOOKUPS_PER_DAY) {
+        await run(supabase.from('contact_lookups').delete().eq('id', entry.id))
+        return refuse('limit')
+      }
+
+      if (!memberId) {
+        const { data: matches } = await run(supabase.rpc('find_members_by_name', { p_name: name }))
+        return json({ data: { matches } })
+      }
+
+      const { data: member } = await run(
+        supabase.from('alumni')
+          .select('id, full_name_en, full_name_he, cohort_start, email, contact, searchable')
+          .eq('id', memberId).maybeSingle()
+      )
+      // Someone hidden from search is still reachable through a post they published.
+      let visible = member?.searchable
+      if (member && !visible) {
+        const { count: posts } = await run(
+          supabase.from('member_posts').select('id', { count: 'exact', head: true })
+            .eq('alumni_id', memberId).gt('created_at', daysAgo(LIMITS.postDays))
+        )
+        visible = (posts ?? 0) > 0
+      }
+      if (!visible) return json({ data: { matches: [] } })
+      return json({
+        data: {
+          matches: [{
+            id: member.id,
+            full_name_en: member.full_name_en,
+            full_name_he: member.full_name_he,
+            cohort_start: member.cohort_start,
+            contact: member.contact ?? member.email,
+          }],
+        },
+      })
+    }
+
+    if (action === 'list-posts') {
+      const { data: posts } = await run(
+        supabase.from('member_posts')
+          .select('id, alumni_id, topic, body, created_at, alumni(full_name_en, full_name_he, cohort_start)')
+          .gt('created_at', daysAgo(LIMITS.postDays))
+          .order('created_at', { ascending: false })
+          .limit(100)
+      )
+      return json({ data: { posts } })
+    }
+
+    if (action === 'add-post') {
+      const text = cleanText(body.body, { multiline: true })
+      const length = textLength(text)
+      if (length < 1 || length > LIMITS.post || typeof body.topic !== 'string' || getTag(body.topic)?.group !== 'open') {
+        return refuse('invalid')
+      }
+
+      const { data: post } = await run(
+        supabase.from('member_posts').insert({ alumni_id: me, topic: body.topic, body: text }).select('id').single()
+      )
+      const { count } = await run(
+        supabase.from('member_posts').select('id', { count: 'exact', head: true })
+          .eq('alumni_id', me).gt('created_at', daysAgo(LIMITS.postDays))
+      )
+      if ((count ?? 0) > LIMITS.activePosts) {
+        await run(supabase.from('member_posts').delete().eq('id', post.id))
+        return refuse('too_many_posts')
+      }
+      return json({ data: { id: post.id } })
+    }
+
+    if (action === 'delete-post') {
+      if (typeof body.id !== 'string' || !UUID.test(body.id)) return refuse('invalid')
+      const { data: account } = await run(supabase.from('alumni').select('role').eq('id', me).single())
+      let query = supabase.from('member_posts').delete().eq('id', body.id)
+      if (account.role !== 'admin') query = query.eq('alumni_id', me) // admins moderate
+      await run(query)
+      return json({ data: {} })
+    }
+
+    return json({ error: 'Unknown action' }, 400)
+  } catch (error) {
+    console.error(error)
+    return json({ error: 'An error occurred' }, 500)
+  }
+})

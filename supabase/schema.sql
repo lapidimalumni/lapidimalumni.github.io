@@ -170,3 +170,103 @@ WHERE NOT EXISTS (SELECT 1 FROM events);
 
 -- Migration for databases created before feedback links existed:
 ALTER TABLE events ADD COLUMN IF NOT EXISTS feedback_link TEXT;
+
+-- ---------------------------------------------------------------------------
+-- Member directory and board (members edge function). Safe to re-run.
+-- ---------------------------------------------------------------------------
+-- headline / tags:    imported from LinkedIn, then owned by the member. Tag ids
+--                     come from supabase/functions/_shared/tags.ts.
+-- contact:            what a lookup reveals; NULL means the login email. Kept
+--                     apart from email so an edit can't lock anyone out.
+-- searchable:         FALSE hides the member from search and lookup.
+-- profile_edited_at:  once set, imports leave the profile alone.
+ALTER TABLE alumni
+  ADD COLUMN IF NOT EXISTS headline TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS contact TEXT,
+  ADD COLUMN IF NOT EXISTS searchable BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS profile_edited_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS member_posts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  alumni_id UUID NOT NULL REFERENCES alumni(id) ON DELETE CASCADE,
+  topic TEXT NOT NULL,
+  body TEXT NOT NULL CHECK (char_length(body) BETWEEN 1 AND 280),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS member_posts_created_idx ON member_posts (created_at DESC);
+
+-- One row per contact lookup, to enforce the daily limit.
+CREATE TABLE IF NOT EXISTS contact_lookups (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  alumni_id UUID NOT NULL REFERENCES alumni(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS contact_lookups_member_idx ON contact_lookups (alumni_id, created_at);
+
+ALTER TABLE member_posts ENABLE ROW LEVEL SECURITY;     -- no policies: service_role only
+ALTER TABLE contact_lookups ENABLE ROW LEVEL SECURITY;  -- no policies: service_role only
+
+-- Comparable form of a full name: ignores case, niqqud, punctuation and word order.
+CREATE OR REPLACE FUNCTION public.name_key(name TEXT)
+RETURNS TEXT
+LANGUAGE sql
+IMMUTABLE
+SET search_path = ''
+AS $$
+  SELECT coalesce(string_agg(word, ' ' ORDER BY word COLLATE "C"), '')
+  FROM regexp_split_to_table(
+    regexp_replace(
+      regexp_replace(lower(name), '[-\u05BE\u2010-\u2015]', ' ', 'g'),
+      '[\u0591-\u05C7\u05F3\u05F4\u2018-\u201F''"`.,]', '', 'g'),
+    '\s+') AS word
+  WHERE word <> '';
+$$;
+
+CREATE OR REPLACE FUNCTION public.find_members_by_name(p_name TEXT)
+RETURNS TABLE (id UUID, full_name_en TEXT, full_name_he TEXT, cohort_start INTEGER, contact TEXT)
+LANGUAGE sql
+STABLE
+SET search_path = public
+AS $$
+  SELECT a.id, a.full_name_en, a.full_name_he, a.cohort_start, coalesce(a.contact, a.email)
+  FROM alumni a
+  WHERE a.searchable
+    AND name_key(p_name) LIKE '% %'  -- a full name, not just a first name
+    AND name_key(p_name) IN (name_key(a.full_name_en), name_key(a.full_name_he))
+  ORDER BY a.cohort_start
+  LIMIT 5;
+$$;
+
+-- p_tags:  the member must have all of them.
+-- p_terms: [{"like": "% word%", "tags": ["ai"]}], one per search word. Every
+--          word must appear in the headline or stand for one of the member's tags.
+-- Ties are shuffled daily so the row limit doesn't always favour the same people.
+CREATE OR REPLACE FUNCTION public.search_members(p_tags TEXT[], p_terms JSONB, p_limit INTEGER)
+RETURNS TABLE (id UUID, full_name_en TEXT, full_name_he TEXT, cohort_start INTEGER, headline TEXT, tags TEXT[], total BIGINT)
+LANGUAGE sql
+STABLE
+SET search_path = public
+AS $$
+  SELECT a.id, a.full_name_en, a.full_name_he, a.cohort_start, a.headline, a.tags, count(*) OVER ()
+  FROM alumni a
+  WHERE a.searchable
+    AND a.tags @> p_tags
+    AND NOT EXISTS (
+      SELECT 1 FROM jsonb_array_elements(p_terms) AS term
+      WHERE NOT (
+        ' ' || lower(translate(a.headline, '-/|,.()@&:;"''·•', '                ')) LIKE term->>'like'
+        OR a.tags && ARRAY(SELECT jsonb_array_elements_text(term->'tags'))
+      )
+    )
+  ORDER BY md5(a.id::text || current_date::text)
+  LIMIT p_limit;
+$$;
+
+-- Supabase lets anon call new functions by default; these are for the edge functions only.
+REVOKE ALL ON FUNCTION public.name_key(TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.find_members_by_name(TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.search_members(TEXT[], JSONB, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.name_key(TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION public.find_members_by_name(TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION public.search_members(TEXT[], JSONB, INTEGER) TO service_role;

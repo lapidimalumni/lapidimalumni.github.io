@@ -1,6 +1,8 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { corsHeaders, handleCors } from '../_shared/cors.ts'
 import { getServiceClient } from '../_shared/supabase.ts'
+import { LIMITS, getTag } from '../_shared/tags.ts'
+import { cleanText, textLength } from '../_shared/text.ts'
 
 const json = (payload: unknown, status = 200) =>
   new Response(JSON.stringify(payload), {
@@ -252,6 +254,31 @@ serve(async (req) => {
       const { error } = await supabase.from('events').delete().eq('id', id)
       if (error) return json({ error: error.message }, 400)
       return json({ data: { message: 'Event deleted' } })
+    }
+
+    // Headline and tags read from LinkedIn (scripts/roster/profiles.mjs).
+    if (action === 'import-profile') {
+      const p = body.profile
+      const headline = cleanText(p?.headline)
+      const tags: unknown[] = Array.isArray(p?.tags) ? [...new Set(p.tags)] : []
+      if (typeof p?.id !== 'string' || textLength(headline) > LIMITS.headline || tags.length > LIMITS.tags) {
+        return json({ error: 'Invalid profile' }, 400)
+      }
+      const rejected = tags.filter(id => typeof id !== 'string' || !getTag(id) || getTag(id)!.group === 'open')
+      if (rejected.length) {
+        return json({ error: `Unknown tags, or tags only a member may set: ${rejected.join(', ')}` }, 400)
+      }
+
+      // Never overwrite what a member wrote themselves.
+      const { data: updated, error } = await supabase
+        .from('alumni')
+        .update({ headline, tags })
+        .eq('id', p.id)
+        .is('profile_edited_at', null)
+        .select('id')
+
+      if (error) return json({ error: error.message }, 400)
+      return json({ data: { updated: updated.length > 0 } })
     }
 
     return new Response(

@@ -139,6 +139,7 @@ supabase functions deploy logout
 supabase functions deploy contact-form
 supabase functions deploy admin
 supabase functions deploy verify-certificate
+supabase functions deploy members
 ```
 
 Or deploy all at once:
@@ -150,7 +151,7 @@ supabase functions deploy
 ### Verify deployment
 
 1. Go to your Supabase dashboard → **Edge Functions** in the left sidebar
-2. You should see all 7 functions listed with "Active" status
+2. You should see all 8 functions listed with "Active" status
 
 ## 9. Update Your .env File
 
@@ -187,6 +188,30 @@ If your database was created before events existed, run the `-- Events shown on 
 supabase functions deploy admin
 supabase functions deploy get-session
 ```
+
+## Member directory and board
+
+The members page has a board (asks and offers), member search, email lookup by
+full name, and an editable profile. All of it goes through the `members`
+function. To add it to an existing database, run the `-- Member directory and
+board` block at the bottom of `supabase/schema.sql` in the SQL Editor, then:
+
+```bash
+supabase functions deploy members
+supabase functions deploy admin
+```
+
+Deploy these before pushing the site, or the new sections will show errors.
+
+- **Tags** are a fixed list in `supabase/functions/_shared/tags.ts`. After
+  changing it, redeploy `members` and `admin` and push the site.
+- **Limits**: 20 contact lookups per member per 24 hours, 24 search results, 3
+  active posts per member, posts disappear after 60 days. Admins can delete any
+  post from the members page.
+- **LinkedIn**: `scripts/roster/profiles.mjs` exports members without a
+  profile, checks the filled-in file, and imports it. It never overwrites a
+  profile the member has edited, and it refuses "looking for" tags, which only
+  members set.
 
 ## Placeholders in the committed code
 
