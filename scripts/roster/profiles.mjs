@@ -26,9 +26,9 @@ const FILE = path.join('members_do_not_commit', 'profiles.json')
 const DELAY_MS = 150
 const mode = process.argv[2]
 
+// Not process.exit(): on Windows, Node can crash if it is called right after a fetch.
 function fail(message) {
-  console.error(message)
-  process.exit(1)
+  throw Object.assign(new Error(message), { fatal: true })
 }
 
 function readEnvFile(file) {
@@ -59,50 +59,58 @@ async function admin(action, payload = {}) {
   return body.data
 }
 
-if (!['export', 'check', 'import'].includes(mode)) fail('Usage: node scripts/roster/profiles.mjs export|check|import')
-if (mode !== 'check') {
-  if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_PUBLISHABLE_KEY) fail('VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY missing from .env')
-  if (!process.env.LAPIDIM_ADMIN_TOKEN) fail('LAPIDIM_ADMIN_TOKEN is not set.')
-}
-
-if (mode === 'export') {
-  if (fs.existsSync(FILE)) fail(`${FILE} already exists. Import it, or move it away first.`)
-  const { alumni } = await admin('list-alumni')
-  const todo = alumni.filter(a => a.linkedin_url && !a.headline && !a.profile_edited_at)
-  const entries = todo.map(a => ({ id: a.id, name: a.full_name_en, linkedin_url: a.linkedin_url, headline: '', tags: [] }))
-  fs.writeFileSync(FILE, JSON.stringify(entries, null, 2) + '\n')
-  console.log(`${entries.length} of ${alumni.length} members written to ${FILE}`)
-  console.log(`${alumni.filter(a => !a.linkedin_url).length} members have no LinkedIn URL`)
-  process.exit(0)
-}
-
-if (!fs.existsSync(FILE)) fail(`${FILE} not found. Run export first.`)
-const entries = JSON.parse(fs.readFileSync(FILE, 'utf8'))
-const problems = entries.flatMap(e => {
-  const bad = e.tags.filter(id => !getTag(id) || getTag(id).group === 'open')
-  return [
-    ...(bad.length ? [`${e.name}: tags not allowed here: ${bad.join(', ')}`] : []),
-    ...(e.tags.length > LIMITS.tags ? [`${e.name}: more than ${LIMITS.tags} tags`] : []),
-    ...([...e.headline].length > LIMITS.headline ? [`${e.name}: headline over ${LIMITS.headline} characters`] : []),
-  ]
-})
-if (problems.length) fail(problems.join('\n'))
-
-const ready = entries.filter(e => e.headline || e.tags.length)
-console.log(`${ready.length} ready, ${entries.length - ready.length} still empty`)
-if (mode === 'check') process.exit(0)
-
-let updated = 0, skipped = 0, failed = 0
-for (const { id, name, headline, tags } of ready) {
-  try {
-    const result = await admin('import-profile', { profile: { id, headline, tags } })
-    if (result.updated) updated++
-    else skipped++
-  } catch (error) {
-    failed++
-    console.error(`${name}: ${error.message}`)
+async function main() {
+  if (!['export', 'check', 'import'].includes(mode)) fail('Usage: node scripts/roster/profiles.mjs export|check|import')
+  if (mode !== 'check') {
+    if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_PUBLISHABLE_KEY) fail('VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY missing from .env')
+    if (!process.env.LAPIDIM_ADMIN_TOKEN) fail('LAPIDIM_ADMIN_TOKEN is not set.')
   }
-  await new Promise(resolve => setTimeout(resolve, DELAY_MS))
+
+  if (mode === 'export') {
+    if (fs.existsSync(FILE)) fail(`${FILE} already exists. Import it, or move it away first.`)
+    const { alumni } = await admin('list-alumni')
+    const todo = alumni.filter(a => a.linkedin_url && !a.headline && !a.profile_edited_at)
+    const entries = todo.map(a => ({ id: a.id, name: a.full_name_en, linkedin_url: a.linkedin_url, headline: '', tags: [] }))
+    fs.writeFileSync(FILE, JSON.stringify(entries, null, 2) + '\n')
+    console.log(`${entries.length} of ${alumni.length} members written to ${FILE}`)
+    console.log(`${alumni.filter(a => !a.linkedin_url).length} members have no LinkedIn URL`)
+    return
+  }
+
+  if (!fs.existsSync(FILE)) fail(`${FILE} not found. Run export first.`)
+  const entries = JSON.parse(fs.readFileSync(FILE, 'utf8'))
+  const problems = entries.flatMap(e => {
+    const bad = e.tags.filter(id => !getTag(id) || getTag(id).group === 'open')
+    return [
+      ...(bad.length ? [`${e.name}: tags not allowed here: ${bad.join(', ')}`] : []),
+      ...(e.tags.length > LIMITS.tags ? [`${e.name}: more than ${LIMITS.tags} tags`] : []),
+      ...([...e.headline].length > LIMITS.headline ? [`${e.name}: headline over ${LIMITS.headline} characters`] : []),
+    ]
+  })
+  if (problems.length) fail(problems.join('\n'))
+
+  const ready = entries.filter(e => e.headline || e.tags.length)
+  console.log(`${ready.length} ready, ${entries.length - ready.length} still empty`)
+  if (mode === 'check') return
+
+  let updated = 0, skipped = 0, failed = 0
+  for (const { id, name, headline, tags } of ready) {
+    try {
+      const result = await admin('import-profile', { profile: { id, headline, tags } })
+      if (result.updated) updated++
+      else skipped++
+    } catch (error) {
+      if (error.fatal) throw error // a bad token fails for everyone
+      failed++
+      console.error(`${name}: ${error.message}`)
+    }
+    await new Promise(resolve => setTimeout(resolve, DELAY_MS))
+  }
+  console.log(`updated ${updated}, skipped ${skipped} (edited by the member, or removed), failed ${failed}`)
+  if (failed) process.exitCode = 1
 }
-console.log(`updated ${updated}, skipped ${skipped} (edited by the member, or removed), failed ${failed}`)
-if (failed) process.exit(1)
+
+main().catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+})
