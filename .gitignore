@@ -43,3 +43,8 @@ members_do_not_commit/
 # Cloudflare Wrangler
 .wrangler/
 .dev.vars
+
+# Supabase keep-alive Worker and its setup doc: local only.
+# Tal specifically asked NOT to commit these. Do not add them to the repo.
+/workers/
+/docs/setup-keepalive.md
