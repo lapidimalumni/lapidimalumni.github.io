@@ -19,7 +19,7 @@ export const devAuthEnabled =
 
 /**
  * "npm run dev:live": the local site with the real backend, signed in as the
- * test account (scripts/test-login.mjs saves its session). Dev server only.
+ * test account (scripts/test-session.mjs gets its session). Dev server only.
  */
 if (import.meta.env.DEV && import.meta.env.VITE_TEST_SESSION && LOCAL_HOSTS.includes(window.location.hostname)) {
   localStorage.setItem('session_token', import.meta.env.VITE_TEST_SESSION)

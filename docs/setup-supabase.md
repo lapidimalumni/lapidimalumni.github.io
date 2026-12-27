@@ -214,6 +214,25 @@ Deploy these before pushing the site, or the new sections will show errors.
   profile the member has edited, and it refuses "looking for" tags, which only
   members set.
 
+## Test account sessions
+
+`npm run dev:live` runs the local site against the real backend, signed in as
+the test account. Each run gets a new session from the `test-session` function
+and ends the previous one; `node scripts/test-session.mjs end` ends it without
+starting another.
+
+The function only signs in `TEST_ACCOUNT_EMAIL`, refuses admins, and needs
+`TEST_SESSION_KEY` (32 characters or more). Keep that key in the git-ignored
+`.env.test-session.local`, then:
+
+```bash
+npx supabase secrets set --env-file .env.test-session.local
+npx supabase secrets set TEST_ACCOUNT_EMAIL=the-test-account@example.com
+npx supabase functions deploy test-session
+```
+
+To turn it off: `npx supabase secrets unset TEST_SESSION_KEY`.
+
 ## Placeholders in the committed code
 
 This repo is public, so `supabase/` is committed with placeholders instead of

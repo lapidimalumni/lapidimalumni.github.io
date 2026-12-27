@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:live": "vite --mode live",
+    "dev:live": "node scripts/test-session.mjs && vite --mode live",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

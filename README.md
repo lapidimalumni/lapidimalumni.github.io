@@ -68,7 +68,7 @@ cp .env.example .env
 # Start development server
 npm run dev
 
-# Same, but with the real backend, signed in as a test member (once: node scripts/test-login.mjs)
+# Same, but with the real backend, signed in as the test account (see docs/setup-supabase.md)
 npm run dev:live
 
 # Build for production
