@@ -50,6 +50,9 @@ export function MemberSearch({ action }: { action?: ReactNode }) {
     ...(allAreas ? AREAS.filter(tag => !usual.includes(tag.id)) : []),
   ]
 
+  const nameOf = (m: MemberResult) => (language === 'he' ? m.full_name_he : m.full_name_en)
+  const sorted = [...(results ?? [])].sort((a, b) => nameOf(a).localeCompare(nameOf(b), language))
+
   const pickProfession = (id: string) => {
     setProfessionId(id)
     setAllAreas(false)
@@ -125,12 +128,12 @@ export function MemberSearch({ action }: { action?: ReactNode }) {
           {failed && <p className="mt-4 text-sm text-red-700">{t('common.error')}</p>}
           {results?.length === 0 && <p className="mt-4 text-sm text-slate-600">{t('members.search.none')}</p>}
         </div>
-        {results && results.length > 0 && (
+        {sorted.length > 0 && (
           <ul className="mt-4 divide-y divide-slate-100 max-h-[32rem] overflow-y-auto">
-            {results.map(m => (
+            {sorted.map(m => (
               <li key={m.id} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-semibold text-slate-900">{language === 'he' ? m.full_name_he : m.full_name_en}</span>
+                  <span className="font-semibold text-slate-900">{nameOf(m)}</span>
                   <span className="text-xs text-slate-500">{m.cohort_start}</span>
                   {m.id !== user?.id && <span className="ms-auto"><ContactButton memberId={m.id} /></span>}
                 </div>
