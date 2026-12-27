@@ -68,7 +68,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
         <h2 className="text-2xl font-serif text-slate-900">{t('members.jobs.title')}</h2>
         <button
           type="button"
-          onClick={() => { setDraft(draft ? null : { topic: open, body: '', contact: myContact, link: '' }); setError('') }}
+          onClick={() => { setDraft(draft ? null : { topic: null, body: '', contact: myContact, link: '' }); setError('') }}
           aria-expanded={!!draft}
           className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             draft ? 'bg-stone-200 text-slate-700 hover:bg-stone-300' : 'bg-amber-500 text-fixed-dark hover:bg-amber-400'
@@ -78,7 +78,22 @@ export function JobBoard({ myContact }: { myContact: string }) {
         </button>
       </div>
 
-      {draft && (
+      {draft && !draft.topic && (
+        <div className="bg-white rounded-xl p-5 shadow-sm mb-4 grid grid-cols-2 gap-2">
+          {JOB_TOPICS.map(topic => (
+            <button
+              key={topic}
+              type="button"
+              onClick={() => setDraft({ ...draft, topic })}
+              className="px-4 py-4 rounded-lg bg-amber-500 text-sm font-semibold text-fixed-dark hover:bg-amber-400 transition-colors"
+            >
+              {t(`members.jobs.${topic}.new`)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {draft?.topic && (
         <form onSubmit={handleSubmit} className="bg-white rounded-xl p-5 shadow-sm mb-4 space-y-3">
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             {JOB_TOPICS.map(topic => (
@@ -86,7 +101,6 @@ export function JobBoard({ myContact }: { myContact: string }) {
                 <input
                   type="radio"
                   name="job-topic"
-                  required
                   checked={draft.topic === topic}
                   onChange={() => setDraft({ ...draft, topic })}
                   className="w-4 h-4 accent-action"
@@ -96,13 +110,14 @@ export function JobBoard({ myContact }: { myContact: string }) {
             ))}
           </div>
           <textarea
+            autoFocus // the button that opened this is gone
             required
             dir={draft.body ? 'auto' : undefined} // empty: the hint follows the page
             rows={3}
             maxLength={LIMITS.post}
             value={draft.body}
             onChange={e => setDraft({ ...draft, body: e.target.value })}
-            placeholder={t(`members.jobs.${draft.topic ?? 'hiring'}.placeholder`)}
+            placeholder={t(`members.jobs.${draft.topic}.placeholder`)}
             aria-label={t('members.jobs.details')}
             className={field}
           />
@@ -118,7 +133,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
             />
           </label>
           <label className="block">
-            <span className="block text-sm font-medium text-slate-900 mb-1">{t(`members.jobs.${draft.topic ?? 'hiring'}.link.label`)}</span>
+            <span className="block text-sm font-medium text-slate-900 mb-1">{t(`members.jobs.${draft.topic}.link.label`)}</span>
             <input
               type="url"
               pattern="https?://.+"
