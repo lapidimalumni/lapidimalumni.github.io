@@ -9,6 +9,7 @@ import { devAuthEnabled } from '../lib/devAuth'
 import { MemberBoard } from '../components/features/MemberBoard'
 import { MemberSearch } from '../components/features/MemberSearch'
 import { EmailFinder } from '../components/features/EmailFinder'
+import { EventDescription } from '../components/features/EventDescription'
 import { ProfileCard } from '../components/features/ProfileCard'
 
 const SESSION_KEY = 'session_token'
@@ -100,7 +101,7 @@ export function Members() {
                 {upcomingEvents.length > 0 ? (
                   <div className="grid md:grid-cols-2 gap-6">
                     {upcomingEvents.map(event => (
-                      <div key={event.id} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                      <div key={event.id} className="relative bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                         {event.image && (
                           <img
                             src={event.image}
@@ -116,9 +117,7 @@ export function Members() {
                           <h3 className="font-semibold text-slate-900 mb-2">
                             {language === 'he' ? event.titleHe : event.title}
                           </h3>
-                          <p className="text-sm text-slate-500 mb-4 line-clamp-2">
-                            {language === 'he' ? event.descriptionHe : event.description}
-                          </p>
+                          <EventDescription text={language === 'he' ? event.descriptionHe : event.description} />
                           <div className="space-y-2 text-sm">
                             <div className="flex items-center gap-2 text-slate-500">
                               <svg className="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,7 +138,7 @@ export function Members() {
                               href={event.registrationLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="mt-4 w-full bg-slate-900 text-white py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors block text-center"
+                              className="relative z-10 mt-4 w-full bg-slate-900 text-white py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors block text-center"
                             >
                               {t('members.events.register')}
                             </a>
@@ -166,7 +165,7 @@ export function Members() {
                   <h2 className="text-2xl font-serif text-slate-900 mb-6">{t('members.events.past')}</h2>
                   <div className="grid md:grid-cols-2 gap-6">
                     {pastEvents.map(event => (
-                      <div key={event.id} className="bg-white rounded-xl overflow-hidden shadow-sm">
+                      <div key={event.id} className="relative bg-white rounded-xl overflow-hidden shadow-sm">
                         {event.image && (
                           <img
                             src={event.image}
@@ -181,9 +180,7 @@ export function Members() {
                           <h3 className="font-semibold text-slate-900 mb-2">
                             {language === 'he' ? event.titleHe : event.title}
                           </h3>
-                          <p className="text-sm text-slate-500 mb-3 line-clamp-2">
-                            {language === 'he' ? event.descriptionHe : event.description}
-                          </p>
+                          <EventDescription text={language === 'he' ? event.descriptionHe : event.description} />
                           <div className="text-sm text-slate-500">
                             {formatDate(event.date)}
                             {(language === 'he' ? event.locationHe : event.location) && ` · ${language === 'he' ? event.locationHe : event.location}`}
@@ -193,7 +190,7 @@ export function Members() {
                               href={event.feedbackLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="mt-4 w-full bg-slate-900 text-white py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors block text-center"
+                              className="relative z-10 mt-4 w-full bg-slate-900 text-white py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors block text-center"
                             >
                               {t('members.events.feedback')}
                             </a>
@@ -203,7 +200,7 @@ export function Members() {
                               href={event.recapLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="mt-4 w-full bg-stone-100 text-slate-700 py-2 rounded-lg text-sm font-medium hover:bg-stone-200 transition-colors block text-center"
+                              className="relative z-10 mt-4 w-full bg-stone-100 text-slate-700 py-2 rounded-lg text-sm font-medium hover:bg-stone-200 transition-colors block text-center"
                             >
                               {t('members.events.recap')}
                             </a>
