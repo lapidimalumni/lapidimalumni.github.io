@@ -58,14 +58,6 @@ export const TAGS: Tag[] = [
 
   { id: 'job', group: 'open', en: 'Looking for a job', he: 'חיפוש עבודה', aka: 'open to work position role משרה' },
   { id: 'hiring', group: 'open', en: 'Hiring', he: 'גיוס עובדים', aka: 'employees recruiting מגייס מגייסת דרושים' },
-  { id: 'start-company', group: 'open', en: 'Looking to start a company', he: 'הקמת סטארטאפ', aka: 'startup idea מיזם' },
-  { id: 'cofounder', group: 'open', en: 'Looking for a co-founder', he: 'חיפוש שותפים להקמה', aka: 'cofounder partner startup שותף שותפה' },
-  { id: 'find-mentor', group: 'open', en: 'Looking for a mentor', he: 'חיפוש מנטורינג', aka: 'mentoring guidance מנטור מנטורית' },
-  { id: 'mentor', group: 'open', en: 'Offering mentorship', he: 'הצעת מנטורינג', aka: 'mentor mentoring מנטור מנטורית' },
-  { id: 'fundraising', group: 'open', en: 'Raising investment', he: 'גיוס השקעה', aka: 'funding seed investors' },
-  { id: 'investing', group: 'open', en: 'Looking to invest', he: 'חיפוש השקעות', aka: 'angel investor startup' },
-  { id: 'collaborate', group: 'open', en: 'Research collaboration', he: 'שיתוף פעולה מחקרי', aka: 'partners academia' },
-  { id: 'advice', group: 'open', en: 'Asking for advice', he: 'התייעצות', aka: 'question help שאלה עזרה' },
 ]
 
 const byId = new Map(TAGS.map(tag => [tag.id, tag]))

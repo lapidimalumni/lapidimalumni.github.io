@@ -14,8 +14,8 @@ let profile: MemberProfile = {
 
 const people: MemberResult[] = [
   { id: 'dev-1', full_name_en: 'Dana Example', full_name_he: 'דנה לדוגמה', cohort_start: 2014, headline: 'Co-Founder & CTO at Example Health', tags: ['founder', 'executive', 'health', 'ai', 'hiring'] },
-  { id: 'dev-2', full_name_en: 'Omer Sample', full_name_he: 'עומר דוגמן', cohort_start: 2018, headline: 'PhD candidate | Machine learning for chip design', tags: ['student', 'research', 'ai', 'chips', 'collaborate'] },
-  { id: 'dev-3', full_name_en: 'Noa Placeholder', full_name_he: 'נועה פלוני', cohort_start: 2011, headline: 'VP R&D, security', tags: ['executive', 'eng-management', 'security', 'mentor'] },
+  { id: 'dev-2', full_name_en: 'Omer Sample', full_name_he: 'עומר דוגמן', cohort_start: 2018, headline: 'PhD candidate | Machine learning for chip design', tags: ['student', 'research', 'ai', 'chips', 'job'] },
+  { id: 'dev-3', full_name_en: 'Noa Placeholder', full_name_he: 'נועה פלוני', cohort_start: 2011, headline: 'VP R&D, security', tags: ['executive', 'eng-management', 'security'] },
 ]
 
 let posts: MemberPost[] = [
