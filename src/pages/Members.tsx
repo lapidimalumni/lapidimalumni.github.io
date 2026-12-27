@@ -86,7 +86,7 @@ export function Members() {
       {/* Hero Section */}
       <section className="bg-slate-900 pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 bg-amber-500 text-slate-900 px-4 py-2 rounded-full text-sm font-semibold mb-8">
+          <div className="inline-flex items-center gap-2 bg-amber-500 text-fixed-dark px-4 py-2 rounded-full text-sm font-semibold mb-8">
             {t('members.badge')}
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white max-w-3xl">
@@ -149,7 +149,7 @@ export function Members() {
                               href={event.registrationLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="relative z-10 mt-4 w-full bg-slate-900 text-white py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors block text-center"
+                              className="relative z-10 mt-4 w-full bg-action text-white py-2 rounded-lg text-sm font-medium hover:bg-action-hover transition-colors block text-center"
                             >
                               {t('members.events.register')}
                             </a>
@@ -201,7 +201,7 @@ export function Members() {
                               href={event.feedbackLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="relative z-10 mt-4 w-full bg-slate-900 text-white py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors block text-center"
+                              className="relative z-10 mt-4 w-full bg-action text-white py-2 rounded-lg text-sm font-medium hover:bg-action-hover transition-colors block text-center"
                             >
                               {t('members.events.feedback')}
                             </a>
@@ -230,7 +230,7 @@ export function Members() {
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="flex items-center gap-3 bg-slate-900 text-white rounded-xl p-4 hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-3 bg-slate-900 dark:bg-slate-800 text-white rounded-xl p-4 hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors"
                 >
                   <div className="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
                     <svg className="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -250,7 +250,7 @@ export function Members() {
 
               {/* Spotlight CTA Card */}
               <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 p-6 shadow-lg">
-                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
+                <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-fixed-white/10 rounded-full blur-2xl"></div>
                 <div className="absolute bottom-0 left-0 -mb-4 -ml-4 w-32 h-32 bg-orange-600/20 rounded-full blur-2xl"></div>
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">

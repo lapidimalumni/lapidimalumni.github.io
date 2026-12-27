@@ -104,7 +104,7 @@ export function MemberSearch({ action }: { action?: ReactNode }) {
                   onClick={() => toggleArea(tag.id)}
                   className={`px-3 py-1 rounded-full border text-sm transition-colors ${
                     selected
-                      ? 'bg-slate-900 border-slate-900 text-white'
+                      ? 'bg-action border-action text-white'
                       : 'bg-white border-slate-300 text-slate-700 hover:border-slate-500'
                   }`}
                 >

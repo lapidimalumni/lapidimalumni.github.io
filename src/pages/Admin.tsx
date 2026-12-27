@@ -197,7 +197,7 @@ export function Admin() {
       {/* Hero Section */}
       <section className="bg-slate-900 pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 bg-amber-500 text-slate-900 px-4 py-2 rounded-full text-sm font-semibold mb-8">
+          <div className="inline-flex items-center gap-2 bg-amber-500 text-fixed-dark px-4 py-2 rounded-full text-sm font-semibold mb-8">
             {t('admin.badge')}
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white mb-6 max-w-3xl">
@@ -220,7 +220,7 @@ export function Admin() {
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   activeTab === tab
-                    ? 'bg-slate-900 text-white'
+                    ? 'bg-action text-white'
                     : 'bg-white text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -394,7 +394,7 @@ export function Admin() {
                     <button
                       type="submit"
                       disabled={addStatus === 'saving'}
-                      className="bg-slate-900 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 transition-colors text-sm disabled:opacity-60"
+                      className="bg-action text-white px-6 py-2.5 rounded-lg font-medium hover:bg-action-hover transition-colors text-sm disabled:opacity-60"
                     >
                       {addStatus === 'saving' ? t('common.loading') : t('admin.form.submit')}
                     </button>
@@ -490,7 +490,7 @@ export function Admin() {
                       </label>
                       <div className="flex gap-3">
                         <button type="submit" disabled={eventSaving}
-                          className="bg-slate-900 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 transition-colors text-sm disabled:opacity-60">
+                          className="bg-action text-white px-6 py-2.5 rounded-lg font-medium hover:bg-action-hover transition-colors text-sm disabled:opacity-60">
                           {eventSaving ? t('common.loading') : t('admin.events.save')}
                         </button>
                         <button type="button" onClick={() => setEventForm(null)}
@@ -503,7 +503,7 @@ export function Admin() {
                     <>
                       <button
                         onClick={() => { setEventStatus(null); setEventForm({ ...emptyEvent }) }}
-                        className="bg-slate-900 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-slate-800 transition-colors text-sm"
+                        className="bg-action text-white px-5 py-2.5 rounded-lg font-medium hover:bg-action-hover transition-colors text-sm"
                       >
                         + {t('admin.events.add')}
                       </button>

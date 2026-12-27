@@ -31,7 +31,7 @@ export function Footer() {
                 href="https://www.linkedin.com/company/lapidim-program-alumni/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-colors"
+                className="w-10 h-10 bg-fixed-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-fixed-white/20 transition-colors"
                 aria-label="LinkedIn"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -40,7 +40,7 @@ export function Footer() {
               </a>
               <a
                 href="mailto:lapidim.alumni@gmail.com"
-                className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-colors"
+                className="w-10 h-10 bg-fixed-white/10 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-fixed-white/20 transition-colors"
                 aria-label="Email"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

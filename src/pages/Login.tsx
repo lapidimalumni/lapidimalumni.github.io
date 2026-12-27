@@ -66,7 +66,7 @@ export function Login() {
       {/* Hero Section */}
       <section className="bg-slate-900 pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 bg-amber-500 text-slate-900 px-4 py-2 rounded-full text-sm font-semibold mb-8">
+          <div className="inline-flex items-center gap-2 bg-amber-500 text-fixed-dark px-4 py-2 rounded-full text-sm font-semibold mb-8">
             {t('login.badge')}
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white mb-6 max-w-3xl">
@@ -82,7 +82,7 @@ export function Login() {
       <section className="py-20 bg-stone-50">
         <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl p-8 shadow-sm">
-            <div className="w-16 h-16 bg-slate-900 rounded-xl flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 bg-slate-900 dark:bg-slate-700 rounded-xl flex items-center justify-center mx-auto mb-6">
               <span className="text-amber-400 font-bold text-2xl">L</span>
             </div>
 
@@ -116,7 +116,7 @@ export function Login() {
               <button
                 type="submit"
                 disabled={status === 'sending' || status === 'sent'}
-                className="w-full bg-slate-900 text-white px-6 py-3 rounded-lg font-semibold hover:bg-slate-800 transition-colors disabled:opacity-60"
+                className="w-full bg-action text-white px-6 py-3 rounded-lg font-semibold hover:bg-action-hover transition-colors disabled:opacity-60"
               >
                 {status === 'sending' ? t('common.loading') : t('login.submit')}
               </button>

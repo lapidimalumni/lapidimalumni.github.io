@@ -19,7 +19,7 @@ export function Switch({ label, checked, disabled, onChange }: SwitchProps) {
       }`}
     >
       <span
-        className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform shadow ${
+        className={`absolute top-1 w-4 h-4 bg-fixed-white rounded-full transition-transform shadow ${
           checked ? 'left-7' : 'left-1'
         }`}
       />

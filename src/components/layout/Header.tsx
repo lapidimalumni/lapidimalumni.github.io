@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useLanguage } from '../../hooks/useLanguage'
 import { useAuth } from '../../hooks/useAuth'
 import { LanguageToggle } from '../ui/LanguageToggle'
+import { ThemeToggle } from '../ui/ThemeToggle'
 
 export function Header() {
   const { t } = useLanguage()
@@ -91,6 +92,7 @@ export function Header() {
 
           {/* Right Side */}
           <div className="flex items-center gap-4">
+            <ThemeToggle />
             <LanguageToggle />
 
             {/* Auth Button */}
@@ -197,6 +199,7 @@ export function Header() {
                   {t('nav.login')}
                 </Link>
               )}
+              <ThemeToggle menuItem />
             </nav>
           </div>
         )}

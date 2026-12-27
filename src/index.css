@@ -11,6 +11,11 @@
     @apply bg-stone-50 text-slate-900 antialiased;
   }
 
+  /* Many fields have no background of their own */
+  .dark :is(input, select, textarea) {
+    @apply bg-stone-50;
+  }
+
   [dir="rtl"] body {
     font-family: 'Heebo', system-ui, sans-serif;
   }

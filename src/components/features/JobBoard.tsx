@@ -71,7 +71,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
           onClick={() => { setDraft(draft ? null : { topic: open, body: '', contact: myContact, link: '' }); setError('') }}
           aria-expanded={!!draft}
           className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-            draft ? 'bg-stone-200 text-slate-700 hover:bg-stone-300' : 'bg-amber-500 text-slate-900 hover:bg-amber-400'
+            draft ? 'bg-stone-200 text-slate-700 hover:bg-stone-300' : 'bg-amber-500 text-fixed-dark hover:bg-amber-400'
           }`}
         >
           {t(draft ? 'common.cancel' : 'members.jobs.new')}
@@ -89,7 +89,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
                   required
                   checked={draft.topic === topic}
                   onChange={() => setDraft({ ...draft, topic })}
-                  className="w-4 h-4 accent-slate-900"
+                  className="w-4 h-4 accent-action"
                 />
                 {t(`members.jobs.${topic}.new`)}
               </label>
@@ -138,7 +138,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
             <button
               type="submit"
               disabled={busy || !draft.body.trim() || !draft.contact.trim()}
-              className="bg-slate-900 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition-colors disabled:opacity-50"
+              className="bg-action text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-action-hover transition-colors disabled:opacity-50"
             >
               {t('members.jobs.submit')}
             </button>
@@ -159,7 +159,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
               onClick={() => setOpen(open === topic ? null : topic)}
               className={`flex items-center justify-between gap-2 px-4 py-3 rounded-lg border text-sm font-semibold text-start transition-colors ${
                 open === topic
-                  ? 'bg-slate-900 border-slate-900 text-white'
+                  ? 'bg-action border-action text-white'
                   : 'bg-white border-slate-300 text-slate-700 hover:border-slate-500'
               }`}
             >

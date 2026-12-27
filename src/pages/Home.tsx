@@ -152,7 +152,7 @@ export function Home() {
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center gap-2 bg-transparent text-white border-2 border-white/30 px-8 py-4 rounded-lg font-medium hover:bg-white/10 transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-transparent text-white border-2 border-white/30 px-8 py-4 rounded-lg font-medium hover:bg-fixed-white/10 transition-colors"
               >
                 {t('home.hero.login')}
               </Link>
@@ -184,7 +184,7 @@ export function Home() {
       </section>
 
       {/* Mission Section */}
-      <section className="py-24 bg-stone-100">
+      <section className="py-24 bg-stone-100 dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="relative">
@@ -351,7 +351,7 @@ export function Home() {
                   <button
                     type="submit"
                     disabled={contactStatus === 'sending'}
-                    className="w-full bg-slate-900 text-white px-6 py-3 rounded-lg font-medium hover:bg-slate-800 transition-colors disabled:opacity-60"
+                    className="w-full bg-action text-white px-6 py-3 rounded-lg font-medium hover:bg-action-hover transition-colors disabled:opacity-60"
                   >
                     {contactStatus === 'sending' ? t('common.loading') : t('home.contact.send')}
                   </button>

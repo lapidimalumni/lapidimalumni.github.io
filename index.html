@@ -9,6 +9,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Lapidim Program Alumni</title>
+    <!-- Dark mode, before anything is drawn (see ThemeToggle.tsx) -->
+    <script>
+      (function() {
+        var theme = localStorage.getItem('theme');
+        var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
     <!-- SPA redirect handler for GitHub Pages -->
     <script>
       (function() {

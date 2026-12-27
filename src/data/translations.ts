@@ -7,6 +7,8 @@ export const translations = {
     'nav.login': 'Login',
     'nav.members': 'Members Area',
     'nav.logout': 'Logout',
+
+    'nav.darkMode': 'Dark mode',
     'nav.admin': 'Admin',
 
     // Home Page
@@ -337,6 +339,8 @@ export const translations = {
     'nav.login': '\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA',
     'nav.members': '\u05D0\u05D9\u05D6\u05D5\u05E8 \u05D1\u05D5\u05D2\u05E8\u05D9\u05DD',
     'nav.logout': '\u05D4\u05EA\u05E0\u05EA\u05E7',
+
+    'nav.darkMode': 'מצב כהה',
     'nav.admin': '\u05E0\u05D9\u05D4\u05D5\u05DC',
 
     // Home Page

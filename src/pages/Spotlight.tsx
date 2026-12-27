@@ -32,7 +32,7 @@ export function Spotlight() {
       <section className="bg-slate-900 pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-amber-500 text-slate-900 px-4 py-2 rounded-full text-sm font-semibold mb-8">
+          <div className="inline-flex items-center gap-2 bg-amber-500 text-fixed-dark px-4 py-2 rounded-full text-sm font-semibold mb-8">
             {t('spotlight.badge')}
           </div>
 
@@ -51,7 +51,7 @@ export function Spotlight() {
           </p>
           <a
             href={storyHref(t('spotlight.title'))}
-            className="inline-flex items-center gap-2 bg-slate-900 text-white px-8 py-4 rounded-lg font-semibold hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-2 bg-action text-white px-8 py-4 rounded-lg font-semibold hover:bg-action-hover transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />

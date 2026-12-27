@@ -6,7 +6,7 @@ export function LanguageToggle() {
   return (
     <button
       onClick={() => setLanguage(language === 'en' ? 'he' : 'en')}
-      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors text-sm font-medium"
+      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-fixed-white/10 hover:bg-fixed-white/20 transition-colors text-sm font-medium"
       aria-label={language === 'en' ? 'Switch to Hebrew' : 'החלף לאנגלית'}
     >
       <span className={language === 'en' ? 'text-amber-400 font-bold' : 'text-white/60'}>

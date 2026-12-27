@@ -64,7 +64,7 @@ export function CertificateVerify() {
               <p className="text-slate-500 mb-8">{t('cert.invalid.text')}</p>
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-lg font-semibold hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-2 bg-action text-white px-6 py-3 rounded-lg font-semibold hover:bg-action-hover transition-colors"
               >
                 <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -160,7 +160,12 @@ export function CertificateVerify() {
                 <img
                   src={language === 'he' ? '/images/technion-taub-cs-he.png' : '/images/technion-taub-cs-en.png'}
                   alt={t('cert.technion')}
-                  className="w-full max-w-[320px] h-auto mx-auto mt-5"
+                  className="w-full max-w-[320px] h-auto mx-auto mt-5 dark:hidden"
+                />
+                <img
+                  src={language === 'he' ? '/images/taub-cs-white-he.png' : '/images/taub-cs-white-en.png'}
+                  alt={t('cert.technion')}
+                  className="w-full max-w-[320px] h-auto mx-auto mt-5 hidden dark:block"
                 />
               </div>
             </div>

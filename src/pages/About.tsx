@@ -44,7 +44,7 @@ export function About() {
       <section className="bg-slate-900 pt-32 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-amber-500 text-slate-900 px-4 py-2 rounded-full text-sm font-semibold mb-8">
+          <div className="inline-flex items-center gap-2 bg-amber-500 text-fixed-dark px-4 py-2 rounded-full text-sm font-semibold mb-8">
             {t('about.badge')}
           </div>
 
@@ -151,7 +151,7 @@ export function About() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {alumniMission.map((item, index) => (
               <div key={index} className="bg-stone-50 rounded-xl p-6 hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-slate-900 rounded-lg flex items-center justify-center text-amber-400 mb-4">
+                <div className="w-12 h-12 bg-slate-900 dark:bg-slate-700 rounded-lg flex items-center justify-center text-amber-400 mb-4">
                   <span className="text-xl font-bold">{index + 1}</span>
                 </div>
                 <h3 className="font-semibold text-slate-900 mb-2">{t(item.titleKey)}</h3>
@@ -172,7 +172,7 @@ export function About() {
             href={language === 'he' ? 'https://lapidim.cs.technion.ac.il/he/' : 'https://lapidim.cs.technion.ac.il/'}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-amber-500 text-slate-900 px-8 py-4 rounded-lg font-semibold hover:bg-amber-400 transition-colors"
+            className="inline-flex items-center gap-2 bg-amber-500 text-fixed-dark px-8 py-4 rounded-lg font-semibold hover:bg-amber-400 transition-colors"
           >
             {t('about.cta.button')}
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

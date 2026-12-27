@@ -50,7 +50,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: MemberProfile; on
         onClick={open}
         className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
           isEmpty
-            ? 'bg-amber-500 text-slate-900 hover:bg-amber-400'
+            ? 'bg-amber-500 text-fixed-dark hover:bg-amber-400'
             : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-500'
         }`}
       >
@@ -60,7 +60,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: MemberProfile; on
       <dialog
         ref={dialog}
         aria-label={t('members.profile.title')}
-        className="w-full max-w-2xl rounded-xl p-0 shadow-xl backdrop:bg-slate-900/60"
+        className="w-full max-w-2xl rounded-xl bg-white p-0 shadow-xl backdrop:bg-slate-900/60"
       >
         {draft && (
           <form onSubmit={handleSubmit} className="p-6 space-y-5">
@@ -90,7 +90,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: MemberProfile; on
                         onClick={() => toggleTag(tag.id)}
                         className={`px-3 py-1 rounded-full border text-sm transition-colors disabled:opacity-40 ${
                           selected
-                            ? 'bg-slate-900 border-slate-900 text-white'
+                            ? 'bg-action border-action text-white'
                             : 'bg-white border-slate-300 text-slate-700 hover:border-slate-500'
                         }`}
                       >
@@ -123,7 +123,7 @@ export function ProfileEditor({ profile, onSaved }: { profile: MemberProfile; on
               <button
                 type="submit"
                 disabled={busy}
-                className="px-5 py-2 rounded-lg text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition-colors disabled:opacity-50"
+                className="px-5 py-2 rounded-lg text-sm font-medium bg-action text-white hover:bg-action-hover transition-colors disabled:opacity-50"
               >
                 {t('members.profile.save')}
               </button>
