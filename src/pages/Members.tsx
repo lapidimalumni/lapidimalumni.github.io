@@ -8,9 +8,7 @@ import { Event, devEvents, isPastEvent } from '../data/events'
 import { devAuthEnabled } from '../lib/devAuth'
 import { MemberBoard } from '../components/features/MemberBoard'
 import { MemberSearch } from '../components/features/MemberSearch'
-import { EmailFinder } from '../components/features/EmailFinder'
 import { EventDescription } from '../components/features/EventDescription'
-import { ProfileCard } from '../components/features/ProfileCard'
 
 const SESSION_KEY = 'session_token'
 
@@ -91,7 +89,6 @@ export function Members() {
             <div className="lg:col-span-2 space-y-10 min-w-0">
               <MemberBoard />
               <MemberSearch />
-              <EmailFinder />
 
               <div>
                 <div className="flex items-center justify-between mb-6">
@@ -236,8 +233,6 @@ export function Members() {
                   </svg>
                 </Link>
               )}
-
-              <ProfileCard />
 
               {/* Spotlight CTA Card */}
               <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 p-6 shadow-lg">

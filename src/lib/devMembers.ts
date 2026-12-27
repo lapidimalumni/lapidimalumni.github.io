@@ -1,6 +1,6 @@
-import { LIMITS } from '../data/tags'
+import { getProfession, LIMITS } from '../data/tags'
 import { devUser } from './devAuth'
-import type { MemberContact, MemberPost, MemberProfile, MemberResult } from './members'
+import type { MemberPost, MemberProfile, MemberResult } from './members'
 
 // In-memory stand-in for the members edge function, used only by the local
 // dev-auth bypass (no backend to ask). Everyone here is made up.
@@ -23,7 +23,7 @@ let posts: MemberPost[] = [
   { id: 'post-2', alumni_id: 'dev-3', topic: 'mentor', body: 'אשמח לדבר עם מי שעובר לתפקיד ניהולי ראשון.', created_at: '2026-12-10T09:00:00Z', alumni: people[2] },
 ]
 
-const contactOf = (p: MemberResult): MemberContact => ({ ...p, contact: `${p.id}@example.com` })
+const contactOf = (p: MemberResult) => `${p.id}@example.com`
 
 export function devMembers(action: string, payload: Record<string, unknown>): { data?: unknown; error?: string } {
   switch (action) {
@@ -34,20 +34,22 @@ export function devMembers(action: string, payload: Record<string, unknown>): { 
       return { data: profile }
     case 'search': {
       const text = String(payload.text).toLowerCase()
-      const tags = payload.tags as string[]
-      const members = text || tags.length
-        ? people.filter(p => tags.every(tag => p.tags.includes(tag)) && p.headline.toLowerCase().includes(text))
+      const areas = payload.areas as string[]
+      const profession = getProfession(String(payload.profession))
+      const named = people.filter(p => [p.full_name_en.toLowerCase(), p.full_name_he].includes(text))
+      if (named.length) return { data: { members: named.map(p => ({ ...p, contact: contactOf(p) })), total: named.length } }
+      const members = text || profession || areas.length
+        ? people.filter(p =>
+            p.headline.toLowerCase().includes(text) &&
+            (!profession || profession.tags.some(tag => p.tags.includes(tag))) &&
+            (!areas.length || areas.some(tag => p.tags.includes(tag))))
         : []
       return { data: { members, total: members.length } }
     }
-    case 'lookup-contact':
-      return {
-        data: {
-          matches: people
-            .filter(p => p.id === payload.member_id || [p.full_name_en, p.full_name_he].includes(String(payload.name)))
-            .map(contactOf),
-        },
-      }
+    case 'lookup-contact': {
+      const member = people.find(p => p.id === payload.member_id)
+      return { data: { contact: member ? contactOf(member) : null } }
+    }
     case 'list-posts':
       return { data: { posts } }
     case 'add-post': {

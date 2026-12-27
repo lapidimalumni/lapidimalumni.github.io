@@ -203,8 +203,8 @@ Then run `supabase functions deploy admin`. Do both before pushing the site, or 
 
 ## Member directory and board
 
-The members page has a board (asks and offers), member search, email lookup by
-full name, and an editable profile. All of it goes through the `members`
+The members page has a board (asks and offers), member search (by full name, free
+text, or profession and area), and an editable profile. All of it goes through the `members`
 function. To add it to an existing database, run the `-- Member directory and
 board` block at the bottom of `supabase/schema.sql` in the SQL Editor, then:
 
@@ -215,9 +215,11 @@ supabase functions deploy admin
 
 Deploy these before pushing the site, or the new sections will show errors.
 
-- **Tags** are a fixed list in `supabase/functions/_shared/tags.ts`. After
+- **Tags**, and the professions and areas offered in search, are fixed lists in
+  `supabase/functions/_shared/tags.ts`. After
   changing it, redeploy `members` and `admin` and push the site.
-- **Limits**: 20 contact lookups per member per 24 hours, 24 search results, 3
+- **Limits**: 20 contacts shown per member per 24 hours (finding someone by full
+  name shows theirs), 24 search results, 3
   active posts per member, posts disappear after 60 days. Admins can delete any
   post from the members page.
 - **LinkedIn**: `scripts/roster/profiles.mjs` exports members without a

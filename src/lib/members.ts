@@ -11,11 +11,8 @@ export interface MemberResult extends MemberName {
   id: string
   headline: string
   tags: string[]
-}
-
-export interface MemberContact extends MemberName {
-  id: string
-  contact: string
+  /** Only when found by full name, within the daily limit. */
+  contact?: string
 }
 
 export interface MemberProfile {
@@ -52,10 +49,10 @@ async function call<T>(action: string, payload: Record<string, unknown> = {}): P
 
 export const getProfile = () => call<MemberProfile>('get-profile')
 export const saveProfile = (profile: MemberProfile) => call<MemberProfile>('save-profile', { ...profile })
-export const searchMembers = (text: string, tags: string[]) =>
-  call<{ members: MemberResult[]; total: number }>('search', { text, tags })
-export const lookupContact = (by: { name: string } | { member_id: string }) =>
-  call<{ matches: MemberContact[] }>('lookup-contact', by)
+export const searchMembers = (text: string, profession: string, areas: string[]) =>
+  call<{ members: MemberResult[]; total: number }>('search', { text, profession, areas })
+export const lookupContact = (memberId: string) =>
+  call<{ contact: string | null }>('lookup-contact', { member_id: memberId })
 export const listPosts = () => call<{ posts: MemberPost[] }>('list-posts')
 export const addPost = (topic: string, body: string) => call<{ id: string }>('add-post', { topic, body })
 export const deletePost = (id: string) => call<object>('delete-post', { id })

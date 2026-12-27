@@ -25,9 +25,8 @@ export function ContactButton({ memberId }: { memberId: string }) {
 
   const reveal = async () => {
     setState({ busy: true })
-    const { data, error } = await lookupContact({ member_id: memberId })
-    const contact = data?.matches[0]?.contact
-    if (contact) setState({ contact })
+    const { data, error } = await lookupContact(memberId)
+    if (data?.contact) setState({ contact: data.contact })
     else setState({ message: t(error === 'limit' ? 'members.contact.limit' : 'common.error') })
   }
 

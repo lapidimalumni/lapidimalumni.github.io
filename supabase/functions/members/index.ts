@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { corsHeaders, handleCors } from '../_shared/cors.ts'
 import { getServiceClient } from '../_shared/supabase.ts'
-import { TAGS, LIMITS, getTag } from '../_shared/tags.ts'
+import { TAGS, LIMITS, getProfession, getTag } from '../_shared/tags.ts'
 import { cleanText, textLength } from '../_shared/text.ts'
 
 const LOOKUPS_PER_DAY = 20
@@ -72,6 +72,21 @@ serve(async (req) => {
     if (!session) return json({ error: 'Unauthorized' }, 401)
     const me: string = session.alumni_id
 
+    /** Count one contact lookup. False, and not counted, once the daily limit is reached. */
+    const countLookup = async () => {
+      // Record first, count second: parallel requests can't slip past the limit.
+      const { data: entry } = await run(
+        supabase.from('contact_lookups').insert({ alumni_id: me }).select('id').single()
+      )
+      const { count } = await run(
+        supabase.from('contact_lookups').select('id', { count: 'exact', head: true })
+          .eq('alumni_id', me).gt('created_at', daysAgo(1))
+      )
+      if ((count ?? 0) <= LOOKUPS_PER_DAY) return true
+      await run(supabase.from('contact_lookups').delete().eq('id', entry.id))
+      return false
+    }
+
     if (action === 'get-profile') {
       const { data } = await run(
         supabase.from('alumni').select('email, headline, tags, contact, searchable').eq('id', me).single()
@@ -114,15 +129,48 @@ serve(async (req) => {
 
     if (action === 'search') {
       const text = cleanText(body.text).slice(0, 100)
-      const tags = Array.isArray(body.tags) ? body.tags : []
-      if (!tags.every((id: unknown) => typeof id === 'string' && getTag(id))) return refuse('invalid')
+      const profession = typeof body.profession === 'string' ? getProfession(body.profession) : undefined
+      const areas = Array.isArray(body.areas) ? body.areas : []
+      if (
+        (body.profession && !profession) ||
+        !areas.every((id: unknown) => typeof id === 'string' && getTag(id)?.group === 'field')
+      ) return refuse('invalid')
 
-      const terms = searchTerms(text)
+      // A full name gets that person's record, whatever else is selected. It
+      // includes the contact, so it counts as a lookup; past the daily limit
+      // the record comes without it.
+      if (text.includes(' ')) {
+        const { data: matches } = await run(supabase.rpc('find_members_by_name', { p_name: text }))
+        if (matches.length) {
+          const { data: profiles } = await run(
+            supabase.from('alumni').select('id, headline, tags').in('id', matches.map((m: { id: string }) => m.id))
+          )
+          const showContact = await countLookup()
+          return json({
+            data: {
+              members: matches.map(({ contact, ...m }: MemberRow & { contact: string }) => {
+                const { headline, tags } = profiles.find((p: MemberRow) => p.id === m.id)
+                return { ...m, headline, tags: tags.filter(getTag), ...(showContact && { contact }) }
+              }),
+              total: matches.length,
+            },
+          })
+        }
+      }
+
+      // Any of the profession's tags, and any of the chosen areas. An empty
+      // pattern never matches a headline, so only the tags count.
+      const anyOf = (tags: string[]) => ({ like: '', tags })
+      const terms = [
+        ...searchTerms(text),
+        ...(profession ? [anyOf(profession.tags)] : []),
+        ...(areas.length ? [anyOf(areas)] : []),
+      ]
       // No "list everyone": something has to be asked for.
-      if (!tags.length && !terms.length) return json({ data: { members: [], total: 0 } })
+      if (!terms.length) return json({ data: { members: [], total: 0 } })
 
       const { data: rows } = await run(
-        supabase.rpc('search_members', { p_tags: tags, p_terms: terms, p_limit: MAX_RESULTS })
+        supabase.rpc('search_members', { p_tags: [], p_terms: terms, p_limit: MAX_RESULTS })
       )
       return json({
         data: {
@@ -139,35 +187,14 @@ serve(async (req) => {
       })
     }
 
-    // By full name, or by id from a search result or a post (which already show
-    // the full name). Misses count too, so names can't be guessed in bulk.
+    // By id, from a search result or a post.
     if (action === 'lookup-contact') {
-      const name = cleanText(body.name).slice(0, 100)
-      const memberId = typeof body.member_id === 'string' && UUID.test(body.member_id) ? body.member_id : null
-      if (!memberId && !name.includes(' ')) return refuse('invalid')
-
-      // Record first, count second: parallel requests can't slip past the limit.
-      const { data: entry } = await run(
-        supabase.from('contact_lookups').insert({ alumni_id: me }).select('id').single()
-      )
-      const { count } = await run(
-        supabase.from('contact_lookups').select('id', { count: 'exact', head: true })
-          .eq('alumni_id', me).gt('created_at', daysAgo(1))
-      )
-      if ((count ?? 0) > LOOKUPS_PER_DAY) {
-        await run(supabase.from('contact_lookups').delete().eq('id', entry.id))
-        return refuse('limit')
-      }
-
-      if (!memberId) {
-        const { data: matches } = await run(supabase.rpc('find_members_by_name', { p_name: name }))
-        return json({ data: { matches } })
-      }
+      const memberId = body.member_id
+      if (typeof memberId !== 'string' || !UUID.test(memberId)) return refuse('invalid')
+      if (!(await countLookup())) return refuse('limit')
 
       const { data: member } = await run(
-        supabase.from('alumni')
-          .select('id, full_name_en, full_name_he, cohort_start, email, contact, searchable')
-          .eq('id', memberId).maybeSingle()
+        supabase.from('alumni').select('email, contact, searchable').eq('id', memberId).maybeSingle()
       )
       // Someone hidden from search is still reachable through a post they published.
       let visible = member?.searchable
@@ -178,18 +205,7 @@ serve(async (req) => {
         )
         visible = (posts ?? 0) > 0
       }
-      if (!visible) return json({ data: { matches: [] } })
-      return json({
-        data: {
-          matches: [{
-            id: member.id,
-            full_name_en: member.full_name_en,
-            full_name_he: member.full_name_he,
-            cohort_start: member.cohort_start,
-            contact: member.contact ?? member.email,
-          }],
-        },
-      })
+      return json({ data: { contact: visible ? member.contact ?? member.email : null } })
     }
 
     if (action === 'list-posts') {

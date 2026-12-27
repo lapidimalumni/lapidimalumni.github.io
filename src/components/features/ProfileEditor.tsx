@@ -2,11 +2,11 @@ import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../../hooks/useLanguage'
 import { LIMITS, TAGS, TagGroup } from '../../data/tags'
 import { getProfile, MemberProfile, saveProfile } from '../../lib/members'
-import { TagChip } from './TagChip'
 
 const GROUPS: TagGroup[] = ['role', 'field', 'open']
 
-export function ProfileCard() {
+/** Opens the member's own tagline, tags and contact for editing. Stands out until filled in. */
+export function ProfileEditor() {
   const { language, t } = useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
   const [profile, setProfile] = useState<MemberProfile | null>(null)
@@ -49,31 +49,21 @@ export function ProfileCard() {
   const input = 'w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none'
 
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-slate-900">{t('members.profile.title')}</h3>
-        {profile && !isEmpty && (
-          <button type="button" onClick={open} className="text-sm font-medium text-blue-700 hover:underline">
-            {t('members.profile.edit')}
-          </button>
-        )}
-      </div>
-      {profile?.headline && <p dir="auto" className="text-sm text-slate-600 mt-3 break-words">{profile.headline}</p>}
-      {profile && profile.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mt-3">
-          {profile.tags.map(id => <TagChip key={id} id={id} />)}
-        </div>
-      )}
-      {isEmpty && (
+    <>
+      {profile && (
         <button
           type="button"
           onClick={open}
-          className="mt-4 w-full bg-amber-500 text-slate-900 py-2 rounded-lg text-sm font-semibold hover:bg-amber-400 transition-colors"
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+            isEmpty
+              ? 'bg-amber-500 text-slate-900 hover:bg-amber-400'
+              : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-500'
+          }`}
         >
-          {t('members.profile.start')}
+          {t('members.profile.title')}
         </button>
       )}
-      {failed && !profile && <p role="alert" className="mt-3 text-sm text-red-700">{t('common.error')}</p>}
+      {failed && !profile && <p role="alert" className="text-sm text-red-700">{t('common.error')}</p>}
 
       <dialog
         ref={dialog}
@@ -158,6 +148,6 @@ export function ProfileCard() {
           </form>
         )}
       </dialog>
-    </div>
+    </>
   )
 }
