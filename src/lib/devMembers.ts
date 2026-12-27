@@ -19,8 +19,8 @@ const people: MemberResult[] = [
 ]
 
 let posts: MemberPost[] = [
-  { id: 'post-1', alumni_id: 'dev-1', topic: 'hiring', body: 'Backend lead for a digital health startup in Haifa. Small team, hybrid.', contact: 'https://example.com/jobs/1', created_at: '2026-12-18T09:00:00Z', alumni: people[0] },
-  { id: 'post-2', alumni_id: 'dev-3', topic: 'job', body: 'ניהול פיתוח בתחום הסייבר, מרכז או היברידי.', contact: '050-000-0000', created_at: '2026-12-10T09:00:00Z', alumni: people[2] },
+  { id: 'post-1', alumni_id: 'dev-1', topic: 'hiring', body: 'Backend lead for a digital health startup in Haifa. Small team, hybrid.', contact: 'dana@example.com', link: 'https://www.example.com/jobs/1', created_at: '2026-12-18T09:00:00Z', alumni: people[0] },
+  { id: 'post-2', alumni_id: 'dev-3', topic: 'job', body: 'ניהול פיתוח בתחום הסייבר, מרכז או היברידי.', contact: '050-000-0000', link: null, created_at: '2026-12-10T09:00:00Z', alumni: people[2] },
 ]
 
 const contactOf = (p: MemberResult) => `${p.id}@example.com`
@@ -60,9 +60,10 @@ export function devMembers(action: string, payload: Record<string, unknown>): { 
       const post: MemberPost = {
         id: crypto.randomUUID(),
         alumni_id: devUser.id,
-        topic: String(payload.topic),
+        topic: payload.topic as MemberPost['topic'],
         body: String(payload.body),
         contact: String(payload.contact),
+        link: String(payload.link) || null,
         created_at: new Date().toISOString(),
         alumni: devUser,
       }

@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { devAuthEnabled } from './devAuth'
+import type { JobTopic } from '../data/tags'
 
 export interface MemberName {
   full_name_en: string
@@ -25,10 +26,11 @@ export interface MemberProfile {
 export interface MemberPost {
   id: string
   alumni_id: string
-  topic: string
+  topic: JobTopic
   body: string
   /** Missing on posts from before it was required. */
   contact: string | null
+  link: string | null
   created_at: string
   alumni: MemberName
 }
@@ -59,9 +61,19 @@ export const searchMembers = (text: string, profession: string, areas: string[])
 export const lookupContact = (memberId: string) =>
   call<{ contact: string | null }>('lookup-contact', { member_id: memberId })
 export const listPosts = () => call<{ posts: MemberPost[] }>('list-posts')
-export const addPost = (topic: string, body: string, contact: string) =>
-  call<{ id: string }>('add-post', { topic, body, contact })
+export const addPost = (post: { topic: JobTopic; body: string; contact: string; link: string }) =>
+  call<{ id: string }>('add-post', post)
 export const deletePost = (id: string) => call<object>('delete-post', { id })
+
+/** Site name of a post's link, or null if it isn't a web address (then it isn't shown). */
+export function linkHost(link: string): string | null {
+  if (!/^https?:\/\//i.test(link)) return null
+  try {
+    return new URL(link).hostname.replace(/^www\./, '')
+  } catch {
+    return null
+  }
+}
 
 /**
  * Link for a member-written contact, or null to show it as plain text. Only

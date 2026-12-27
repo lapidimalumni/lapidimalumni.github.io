@@ -3,6 +3,7 @@ import { Navigate, Link } from 'react-router-dom'
 import { useLanguage } from '../hooks/useLanguage'
 import { useAuth } from '../hooks/useAuth'
 import { generateLinkedInCertUrl } from '../utils/certificate'
+import { storyHref } from '../utils/story'
 import { toggleEmailUpdates, getEvents } from '../lib/api'
 import { getProfile, MemberProfile, setSearchable } from '../lib/members'
 import { Event, devEvents, isPastEvent } from '../data/events'
@@ -259,15 +260,15 @@ export function Members() {
                     <span className="text-white/90 text-sm font-medium">{t('members.spotlight.label')}</span>
                   </div>
                   <h3 className="text-xl font-bold text-white mb-4">{t('members.spotlight.title')}</h3>
-                  <Link
-                    to="/spotlight"
+                  <a
+                    href={storyHref(t('spotlight.title'))}
                     className="inline-flex items-center gap-2 bg-white text-amber-600 px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-amber-50 transition-colors shadow-md"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                     </svg>
                     {t('members.spotlight.button')}
-                  </Link>
+                  </a>
                 </div>
               </div>
 

@@ -202,6 +202,8 @@ CREATE TABLE IF NOT EXISTS member_posts (
 );
 -- Written by the poster for this post. NULL only on posts from before it was required.
 ALTER TABLE member_posts ADD COLUMN IF NOT EXISTS contact TEXT;
+-- Optional web address: a CV or a job listing.
+ALTER TABLE member_posts ADD COLUMN IF NOT EXISTS link TEXT;
 CREATE INDEX IF NOT EXISTS member_posts_created_idx ON member_posts (created_at DESC);
 
 -- One row per contact lookup, to enforce the daily limit.

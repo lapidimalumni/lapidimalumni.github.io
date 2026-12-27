@@ -2,7 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { corsHeaders, handleCors } from '../_shared/cors.ts'
 import { getServiceClient } from '../_shared/supabase.ts'
 import { TAGS, JOB_TOPICS, LIMITS, getProfession, getTag } from '../_shared/tags.ts'
-import { cleanText, textLength } from '../_shared/text.ts'
+import { cleanLink, cleanText, textLength } from '../_shared/text.ts'
 
 const LOOKUPS_PER_DAY = 20
 const MAX_RESULTS = 24
@@ -217,7 +217,7 @@ serve(async (req) => {
     if (action === 'list-posts') {
       const { data: posts } = await run(
         supabase.from('member_posts')
-          .select('id, alumni_id, topic, body, contact, created_at, alumni(full_name_en, full_name_he, cohort_start)')
+          .select('id, alumni_id, topic, body, contact, link, created_at, alumni(full_name_en, full_name_he, cohort_start)')
           .in('topic', JOB_TOPICS)
           .gt('created_at', daysAgo(LIMITS.postDays))
           .order('created_at', { ascending: false })
@@ -229,15 +229,17 @@ serve(async (req) => {
     if (action === 'add-post') {
       const text = cleanText(body.body, { multiline: true })
       const contact = cleanText(body.contact)
+      const link = cleanLink(body.link)
       const length = textLength(text)
       if (
         length < 1 || length > LIMITS.post ||
         !contact || textLength(contact) > LIMITS.contact ||
+        link === null || link.length > LIMITS.link ||
         !JOB_TOPICS.includes(body.topic)
       ) return refuse('invalid')
 
       const { data: post } = await run(
-        supabase.from('member_posts').insert({ alumni_id: me, topic: body.topic, body: text, contact }).select('id').single()
+        supabase.from('member_posts').insert({ alumni_id: me, topic: body.topic, body: text, contact, link: link || null }).select('id').single()
       )
       const { count } = await run(
         supabase.from('member_posts').select('id', { count: 'exact', head: true })

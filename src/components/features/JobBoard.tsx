@@ -2,7 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { JOB_TOPICS, JobTopic, LIMITS } from '../../data/tags'
-import { addPost, deletePost, listPosts, MemberPost } from '../../lib/members'
+import { addPost, deletePost, linkHost, listPosts, MemberPost } from '../../lib/members'
 import { ContactButton, ContactValue } from './MemberContact'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -13,7 +13,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
   const { language, t } = useLanguage()
   const [posts, setPosts] = useState<MemberPost[] | null>(null)
   const [open, setOpen] = useState<JobTopic | null>(null)
-  const [draft, setDraft] = useState<{ topic: JobTopic | null; body: string; contact: string } | null>(null)
+  const [draft, setDraft] = useState<{ topic: JobTopic | null; body: string; contact: string; link: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -34,7 +34,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
     if (!draft?.topic) return
     setBusy(true)
     setError('')
-    const result = await addPost(draft.topic, draft.body, draft.contact)
+    const result = await addPost({ ...draft, topic: draft.topic })
     setBusy(false)
     if (result.error) {
       setError(t(result.error === 'too_many_posts' ? 'members.jobs.tooMany' : 'common.error'))
@@ -68,7 +68,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
         <h2 className="text-2xl font-serif text-slate-900">{t('members.jobs.title')}</h2>
         <button
           type="button"
-          onClick={() => { setDraft(draft ? null : { topic: open, body: '', contact: myContact }); setError('') }}
+          onClick={() => { setDraft(draft ? null : { topic: open, body: '', contact: myContact, link: '' }); setError('') }}
           aria-expanded={!!draft}
           className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
             draft ? 'bg-stone-200 text-slate-700 hover:bg-stone-300' : 'bg-amber-500 text-slate-900 hover:bg-amber-400'
@@ -106,16 +106,33 @@ export function JobBoard({ myContact }: { myContact: string }) {
             aria-label={t('members.jobs.details')}
             className={field}
           />
-          <input
-            required
-            dir={draft.contact ? 'auto' : undefined}
-            maxLength={LIMITS.contact}
-            value={draft.contact}
-            onChange={e => setDraft({ ...draft, contact: e.target.value })}
-            placeholder={t('members.jobs.contact')}
-            aria-label={t('members.jobs.contact')}
-            className={field}
-          />
+          <label className="block">
+            <span className="block text-sm font-medium text-slate-900 mb-1">{t('members.jobs.contact')}</span>
+            <input
+              required
+              dir={draft.contact ? 'auto' : undefined}
+              maxLength={LIMITS.contact}
+              value={draft.contact}
+              onChange={e => setDraft({ ...draft, contact: e.target.value })}
+              className={field}
+            />
+          </label>
+          <label className="block">
+            <span className="block text-sm font-medium text-slate-900 mb-1">{t(`members.jobs.${draft.topic ?? 'hiring'}.link.label`)}</span>
+            <input
+              type="url"
+              pattern="https?://.+"
+              dir={draft.link ? 'ltr' : undefined}
+              maxLength={LIMITS.link}
+              value={draft.link}
+              onChange={e => setDraft({ ...draft, link: e.target.value })}
+              onBlur={() => {
+                const link = draft.link.trim()
+                setDraft({ ...draft, link: link && !link.includes('://') ? `https://${link}` : link })
+              }}
+              className={field}
+            />
+          </label>
           <div className="flex items-center justify-between">
             <bdi className="text-xs text-slate-500">{draft.body.length} / {LIMITS.post}</bdi>
             <button
@@ -171,6 +188,7 @@ export function JobBoard({ myContact }: { myContact: string }) {
             {shown.map(post => {
               const mine = post.alumni_id === user?.id
               const created = Date.parse(post.created_at)
+              const host = post.link && linkHost(post.link)
               return (
                 <li key={post.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -186,10 +204,21 @@ export function JobBoard({ myContact }: { myContact: string }) {
                   </div>
                   {/* Plain text on purpose: no HTML and no auto-linking of what members write. */}
                   <p dir="auto" className="text-sm text-slate-800 whitespace-pre-line break-words my-2">{post.body}</p>
-                  <div className="flex flex-wrap items-baseline gap-3">
+                  <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                     {post.contact
                       ? <ContactValue contact={post.contact} />
                       : !mine && <ContactButton memberId={post.alumni_id} />}
+                    {/* The site is named, so nobody opens it blind. */}
+                    {post.link && host && (
+                      <a
+                        href={post.link}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="text-sm font-medium text-blue-700 hover:underline break-all"
+                      >
+                        {t(`members.jobs.${post.topic}.link`)} <bdi>({host})</bdi>
+                      </a>
+                    )}
                     {(mine || isAdmin) && (
                       <button
                         type="button"

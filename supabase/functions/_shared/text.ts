@@ -14,5 +14,19 @@ export function cleanText(value: unknown, { multiline = false } = {}): string {
   return (multiline ? text.replace(/\n{3,}/g, '\n\n') : text.replace(/\s+/g, ' ')).trim()
 }
 
+/** A web address, '' when left empty, or null if it isn't a plain http(s) one. */
+export function cleanLink(value: unknown): string | null {
+  const text = cleanText(value)
+  if (!text) return ''
+  if (!/^https?:\/\/\S+$/i.test(text)) return null
+  try {
+    const url = new URL(text)
+    // "https://google.com@evil.com" goes to evil.com
+    return url.username || url.password ? null : url.href
+  } catch {
+    return null
+  }
+}
+
 /** Length in characters as Postgres counts them (an emoji is 1, not 2). */
 export const textLength = (text: string) => [...text].length

@@ -107,6 +107,7 @@ export const LIMITS = {
   contact: 120,
   tags: 15,
   post: 280,
+  link: 1000,
   activePosts: 3,
   postDays: 60,
 }
