@@ -28,8 +28,8 @@ App Passwords require 2-Step Verification to be enabled on your Google account.
 Run these commands (replace with your actual values):
 
 ```bash
-supabase secrets set GMAIL_USER=lapidim.alumni@gmail.com
-supabase secrets set GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
+npx supabase secrets set GMAIL_USER=lapidim.alumni@gmail.com
+npx supabase secrets set GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
 ```
 
 Replace `xxxx xxxx xxxx xxxx` with the 16-character App Password from step 2 (spaces are optional — you can include or remove them).
@@ -37,7 +37,7 @@ Replace `xxxx xxxx xxxx xxxx` with the 16-character App Password from step 2 (sp
 ## 4. Test the Integration
 
 1. Make sure you've seeded an admin user in the `alumni` table (see Supabase setup guide)
-2. Deploy the Edge Functions: `supabase functions deploy`
+2. Deploy the Edge Functions: `npx supabase functions deploy`
 3. Start your dev server: `npm run dev`
 4. Go to the login page and enter the admin user's email
 5. Check your inbox — you should receive a magic link email within a few seconds
@@ -55,7 +55,7 @@ This is more than enough for a small alumni network.
 ### Emails not arriving
 1. Check your spam/junk folder
 2. Check Edge Function logs: Supabase dashboard → **Edge Functions** → click on `send-magic-link` → **Logs**
-3. Make sure both `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set: `supabase secrets list`
+3. Make sure both `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set: `npx supabase secrets list`
 
 ### "Invalid login" or "Authentication failed" error
 - Make sure you're using the **App Password**, not your regular Gmail password

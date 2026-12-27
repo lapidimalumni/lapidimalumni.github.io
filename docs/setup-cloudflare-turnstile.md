@@ -55,7 +55,7 @@ Add it as a GitHub repository secret — see the [GitHub Secrets setup guide](./
 This key is used server-side to verify the captcha response:
 
 ```bash
-supabase secrets set TURNSTILE_SECRET_KEY=0x4AAAAAAAxxxxxxxxxxxxxxxx
+npx supabase secrets set TURNSTILE_SECRET_KEY=0x4AAAAAAAxxxxxxxxxxxxxxxx
 ```
 
 ## 6. Test the Integration
@@ -109,7 +109,7 @@ You can use the "always passes" keys for development to avoid solving challenges
 ### "Captcha verification failed" error
 - The token may have expired (tokens are valid for ~5 minutes)
 - The secret key might be wrong — verify it in the Cloudflare dashboard
-- Re-set the secret: `supabase secrets set TURNSTILE_SECRET_KEY=your-key`
+- Re-set the secret: `npx supabase secrets set TURNSTILE_SECRET_KEY=your-key`
 
 ### Widget shows on the wrong domain
 - Go to Cloudflare dashboard → Turnstile → your site → **Settings**

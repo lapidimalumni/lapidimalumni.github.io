@@ -67,39 +67,27 @@ VALUES (
 
 ## 5. Install the Supabase CLI
 
-You need the CLI to deploy Edge Functions.
+You need the CLI to deploy Edge Functions. It is a dev dependency of this project, so there is nothing to install globally:
 
-### Option A: Using npm (recommended)
 ```bash
-npm install -g supabase
+npm install
+npx supabase --version
 ```
 
-### Option B: Using scoop (Windows)
-```bash
-scoop bucket add supabase https://github.com/supabase/scoop-bucket.git
-scoop install supabase
-```
-
-### Option C: Direct download
-Go to [https://github.com/supabase/cli/releases](https://github.com/supabase/cli/releases) and download the latest release for your OS.
-
-### Verify installation
-```bash
-supabase --version
-```
+Run every `supabase` command through `npx`, from the project folder.
 
 ## 6. Link Your Project
 
 1. Log in to the CLI:
 ```bash
-supabase login
+npx supabase login
 ```
 This opens a browser window — authorize the CLI.
 
 2. Link to your project:
 ```bash
 cd /path/to/lapidim-alumni-code
-supabase link --project-ref YOUR_PROJECT_REF
+npx supabase link --project-ref YOUR_PROJECT_REF
 ```
 
 Your **project ref** is the subdomain of your Supabase URL. For example, if your URL is `https://dupporsigycwuwdlvqhw.supabase.co`, the project ref is `dupporsigycwuwdlvqhw`.
@@ -109,11 +97,11 @@ Your **project ref** is the subdomain of your Supabase URL. For example, if your
 These secrets are available to all your Edge Functions at runtime:
 
 ```bash
-supabase secrets set SB_SECRET_KEY=sb_secret_your-secret-key-here
-supabase secrets set GMAIL_USER=lapidim.alumni@gmail.com
-supabase secrets set GMAIL_APP_PASSWORD=your-16-char-app-password
-supabase secrets set TURNSTILE_SECRET_KEY=your-turnstile-secret-key-here
-supabase secrets set SITE_DOMAIN=lapidim-alumni.org
+npx supabase secrets set SB_SECRET_KEY=sb_secret_your-secret-key-here
+npx supabase secrets set GMAIL_USER=lapidim.alumni@gmail.com
+npx supabase secrets set GMAIL_APP_PASSWORD=your-16-char-app-password
+npx supabase secrets set TURNSTILE_SECRET_KEY=your-turnstile-secret-key-here
+npx supabase secrets set SITE_DOMAIN=lapidim-alumni.org
 ```
 
 The `SB_SECRET_KEY` is the **Secret key** from step 2 (starts with `sb_secret_`). We use `SB_SECRET_KEY` instead of `SUPABASE_SECRET_KEY` because Supabase reserves the `SUPABASE_` prefix for internal use.
@@ -132,20 +120,20 @@ Replace the other values with your actual keys (see the Gmail and Cloudflare set
 From the project root:
 
 ```bash
-supabase functions deploy send-magic-link
-supabase functions deploy verify-magic-link
-supabase functions deploy get-session
-supabase functions deploy logout
-supabase functions deploy contact-form
-supabase functions deploy admin
-supabase functions deploy verify-certificate
-supabase functions deploy members
+npx supabase functions deploy send-magic-link
+npx supabase functions deploy verify-magic-link
+npx supabase functions deploy get-session
+npx supabase functions deploy logout
+npx supabase functions deploy contact-form
+npx supabase functions deploy admin
+npx supabase functions deploy verify-certificate
+npx supabase functions deploy members
 ```
 
 Or deploy all at once:
 
 ```bash
-supabase functions deploy
+npx supabase functions deploy
 ```
 
 ### Verify deployment
@@ -170,13 +158,13 @@ VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key-here
 You haven't run the schema SQL yet. Go to SQL Editor and run `supabase/schema.sql`.
 
 ### Edge Functions return CORS errors
-The functions include CORS headers. Make sure you deployed them after the latest code changes. Re-run `supabase functions deploy`.
+The functions include CORS headers. Make sure you deployed them after the latest code changes. Re-run `npx supabase functions deploy`.
 
 ### "Invalid API key" errors
 Double-check that `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env` match what's in your Supabase dashboard under Settings → API Keys.
 
 ### Edge Functions can't access the database
-Make sure you set the `SUPABASE_SECRET_KEY` secret via `supabase secrets set`. The secret key (starts with `sb_secret_`) is different from the publishable key.
+Make sure you set the `SUPABASE_SECRET_KEY` secret via `npx supabase secrets set`. The secret key (starts with `sb_secret_`) is different from the publishable key.
 
 ## Events
 
@@ -185,8 +173,8 @@ Events shown on the members page live in the `events` table and are managed from
 If your database was created before events existed, run the `-- Events shown on the members page` block at the bottom of `supabase/schema.sql` in the SQL Editor (it also seeds the first conference), then redeploy the two functions that changed:
 
 ```bash
-supabase functions deploy admin
-supabase functions deploy get-session
+npx supabase functions deploy admin
+npx supabase functions deploy get-session
 ```
 
 ### Event images
@@ -199,7 +187,7 @@ VALUES ('event-images', 'event-images', TRUE)
 ON CONFLICT (id) DO NOTHING;
 ```
 
-Then run `supabase functions deploy admin`. Do both before pushing the site, or uploads will fail.
+Then run `npx supabase functions deploy admin`. Do both before pushing the site, or uploads will fail.
 
 ## Member directory and board
 
@@ -209,8 +197,8 @@ function. To add it to an existing database, run the `-- Member directory and
 board` block at the bottom of `supabase/schema.sql` in the SQL Editor, then:
 
 ```bash
-supabase functions deploy members
-supabase functions deploy admin
+npx supabase functions deploy members
+npx supabase functions deploy admin
 ```
 
 Deploy these before pushing the site, or the new sections will show errors.
