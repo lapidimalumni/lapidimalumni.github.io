@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { corsHeaders, handleCors } from '../_shared/cors.ts'
 import { getServiceClient } from '../_shared/supabase.ts'
-import { TAGS, LIMITS, getProfession, getTag } from '../_shared/tags.ts'
+import { TAGS, JOB_TOPICS, LIMITS, getProfession, getTag } from '../_shared/tags.ts'
 import { cleanText, textLength } from '../_shared/text.ts'
 
 const LOOKUPS_PER_DAY = 20
@@ -109,8 +109,7 @@ serve(async (req) => {
         textLength(headline) > LIMITS.headline ||
         textLength(contact) > LIMITS.contact ||
         tags.length > LIMITS.tags ||
-        !tags.every(id => typeof id === 'string' && getTag(id)) ||
-        typeof body.searchable !== 'boolean'
+        !tags.every(id => typeof id === 'string' && getTag(id))
       ) return refuse('invalid')
 
       const { data: account } = await run(supabase.from('alumni').select('email').eq('id', me).single())
@@ -120,11 +119,18 @@ serve(async (req) => {
           headline,
           tags,
           contact: contact && !isLoginEmail ? contact : null,
-          searchable: body.searchable,
           profile_edited_at: new Date().toISOString(),
         }).eq('id', me)
       )
-      return json({ data: { headline, tags, contact: contact || account.email, searchable: body.searchable } })
+      return json({ data: { headline, tags, contact: contact || account.email } })
+    }
+
+    // On its own, so that hiding doesn't count as editing the profile (which
+    // would stop the LinkedIn import from filling it in).
+    if (action === 'set-searchable') {
+      if (typeof body.searchable !== 'boolean') return refuse('invalid')
+      await run(supabase.from('alumni').update({ searchable: body.searchable }).eq('id', me))
+      return json({ data: { searchable: body.searchable } })
     }
 
     if (action === 'search') {
@@ -211,7 +217,8 @@ serve(async (req) => {
     if (action === 'list-posts') {
       const { data: posts } = await run(
         supabase.from('member_posts')
-          .select('id, alumni_id, topic, body, created_at, alumni(full_name_en, full_name_he, cohort_start)')
+          .select('id, alumni_id, topic, body, contact, created_at, alumni(full_name_en, full_name_he, cohort_start)')
+          .in('topic', JOB_TOPICS)
           .gt('created_at', daysAgo(LIMITS.postDays))
           .order('created_at', { ascending: false })
           .limit(100)
@@ -221,17 +228,20 @@ serve(async (req) => {
 
     if (action === 'add-post') {
       const text = cleanText(body.body, { multiline: true })
+      const contact = cleanText(body.contact)
       const length = textLength(text)
-      if (length < 1 || length > LIMITS.post || typeof body.topic !== 'string' || getTag(body.topic)?.group !== 'open') {
-        return refuse('invalid')
-      }
+      if (
+        length < 1 || length > LIMITS.post ||
+        !contact || textLength(contact) > LIMITS.contact ||
+        !JOB_TOPICS.includes(body.topic)
+      ) return refuse('invalid')
 
       const { data: post } = await run(
-        supabase.from('member_posts').insert({ alumni_id: me, topic: body.topic, body: text }).select('id').single()
+        supabase.from('member_posts').insert({ alumni_id: me, topic: body.topic, body: text, contact }).select('id').single()
       )
       const { count } = await run(
         supabase.from('member_posts').select('id', { count: 'exact', head: true })
-          .eq('alumni_id', me).gt('created_at', daysAgo(LIMITS.postDays))
+          .eq('alumni_id', me).in('topic', JOB_TOPICS).gt('created_at', daysAgo(LIMITS.postDays))
       )
       if ((count ?? 0) > LIMITS.activePosts) {
         await run(supabase.from('member_posts').delete().eq('id', post.id))

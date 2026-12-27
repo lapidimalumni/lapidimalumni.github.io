@@ -27,6 +27,8 @@ export interface MemberPost {
   alumni_id: string
   topic: string
   body: string
+  /** Missing on posts from before it was required. */
+  contact: string | null
   created_at: string
   alumni: MemberName
 }
@@ -48,13 +50,17 @@ async function call<T>(action: string, payload: Record<string, unknown> = {}): P
 }
 
 export const getProfile = () => call<MemberProfile>('get-profile')
-export const saveProfile = (profile: MemberProfile) => call<MemberProfile>('save-profile', { ...profile })
+export const saveProfile = ({ headline, tags, contact }: MemberProfile) =>
+  call<Omit<MemberProfile, 'searchable'>>('save-profile', { headline, tags, contact })
+export const setSearchable = (searchable: boolean) =>
+  call<{ searchable: boolean }>('set-searchable', { searchable })
 export const searchMembers = (text: string, profession: string, areas: string[]) =>
   call<{ members: MemberResult[]; total: number }>('search', { text, profession, areas })
 export const lookupContact = (memberId: string) =>
   call<{ contact: string | null }>('lookup-contact', { member_id: memberId })
 export const listPosts = () => call<{ posts: MemberPost[] }>('list-posts')
-export const addPost = (topic: string, body: string) => call<{ id: string }>('add-post', { topic, body })
+export const addPost = (topic: string, body: string, contact: string) =>
+  call<{ id: string }>('add-post', { topic, body, contact })
 export const deletePost = (id: string) => call<object>('delete-post', { id })
 
 /**

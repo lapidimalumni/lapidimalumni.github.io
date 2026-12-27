@@ -191,9 +191,9 @@ Then run `npx supabase functions deploy admin`. Do both before pushing the site,
 
 ## Member directory and board
 
-The members page has a board (asks and offers), member search (by full name, free
-text, or profession and area), and an editable profile. All of it goes through the `members`
-function. To add it to an existing database, run the `-- Member directory and
+The members page has a job board (open positions, and members looking for work),
+member search (by full name, free text, or profession and area), and an editable
+profile. All of it goes through the `members` function. To add it to an existing database, run the `-- Member directory and
 board` block at the bottom of `supabase/schema.sql` in the SQL Editor, then:
 
 ```bash

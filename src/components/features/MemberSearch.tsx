@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { getProfession, PROFESSIONS, TAGS } from '../../data/tags'
 import { MemberResult, searchMembers } from '../../lib/members'
 import { ContactButton, ContactValue } from './MemberContact'
-import { ProfileEditor } from './ProfileEditor'
 import { TagChip } from './TagChip'
 
 const AREAS = TAGS.filter(tag => tag.group === 'field')
 
-export function MemberSearch() {
+/** action: shown next to the title. */
+export function MemberSearch({ action }: { action?: ReactNode }) {
   const { user } = useAuth()
   const { language, t } = useLanguage()
   const [text, setText] = useState('')
@@ -63,7 +63,7 @@ export function MemberSearch() {
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 className="text-2xl font-serif text-slate-900">{t('members.search.title')}</h2>
-        <ProfileEditor />
+        {action}
       </div>
       <div className="bg-white rounded-xl p-5 shadow-sm">
         <div className="grid sm:grid-cols-3 gap-2">

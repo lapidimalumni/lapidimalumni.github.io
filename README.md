@@ -7,7 +7,7 @@ A bilingual (English/Hebrew) alumni website for the Lapidim Excellence Program a
 - **Bilingual Support**: Full English and Hebrew with RTL layout
 - **Magic Link Auth**: Passwordless login via email — no passwords stored
 - **Members Area**: Protected section with events, certificate management, and community links
-- **Member Directory**: Search by full name, free text or profession and area, and an asks-and-offers board
+- **Member Directory**: Search by full name, free text or profession and area, and a job board
 - **Certificate of Membership**: Public verification with non-enumerable IDs
 - **LinkedIn Integration**: Add certificates directly to LinkedIn profiles
 - **Contact Form**: With progressive captcha

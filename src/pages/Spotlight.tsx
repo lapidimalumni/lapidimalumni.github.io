@@ -37,14 +37,9 @@ export function Spotlight() {
           </div>
 
           {/* Title */}
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white mb-6 max-w-3xl">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white max-w-3xl">
             {t('spotlight.title')}
           </h1>
-
-          {/* Description */}
-          <p className="text-lg md:text-xl text-white/70 max-w-2xl leading-relaxed">
-            {t('spotlight.subtitle')}
-          </p>
         </div>
       </section>
 

@@ -1,22 +1,17 @@
-import { FormEvent, useEffect, useRef, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 import { useLanguage } from '../../hooks/useLanguage'
 import { LIMITS, TAGS, TagGroup } from '../../data/tags'
-import { getProfile, MemberProfile, saveProfile } from '../../lib/members'
+import { MemberProfile, saveProfile } from '../../lib/members'
 
 const GROUPS: TagGroup[] = ['role', 'field', 'open']
 
 /** Opens the member's own tagline, tags and contact for editing. Stands out until filled in. */
-export function ProfileEditor() {
+export function ProfileEditor({ profile, onSaved }: { profile: MemberProfile; onSaved: (profile: MemberProfile) => void }) {
   const { language, t } = useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
-  const [profile, setProfile] = useState<MemberProfile | null>(null)
   const [draft, setDraft] = useState<MemberProfile | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    getProfile().then(({ data }) => (data ? setProfile(data) : setFailed(true)))
-  }, [])
 
   const open = () => {
     setDraft(profile)
@@ -38,32 +33,29 @@ export function ProfileEditor() {
     setBusy(false)
     setFailed(!data)
     if (data) {
-      setProfile(data)
+      onSaved({ ...profile, ...data })
       dialog.current?.close()
     }
   }
 
-  const isEmpty = profile && !profile.headline && !profile.tags.length
+  const isEmpty = !profile.headline && !profile.tags.length
 
   const label = 'block text-sm font-medium text-slate-900 mb-1'
   const input = 'w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 outline-none'
 
   return (
     <>
-      {profile && (
-        <button
-          type="button"
-          onClick={open}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-            isEmpty
-              ? 'bg-amber-500 text-slate-900 hover:bg-amber-400'
-              : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-500'
-          }`}
-        >
-          {t('members.profile.title')}
-        </button>
-      )}
-      {failed && !profile && <p role="alert" className="text-sm text-red-700">{t('common.error')}</p>}
+      <button
+        type="button"
+        onClick={open}
+        className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+          isEmpty
+            ? 'bg-amber-500 text-slate-900 hover:bg-amber-400'
+            : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-500'
+        }`}
+      >
+        {t('members.profile.title')}
+      </button>
 
       <dialog
         ref={dialog}
@@ -118,15 +110,6 @@ export function ProfileEditor() {
                 onChange={e => setDraft({ ...draft, contact: e.target.value })}
                 className={input}
               />
-            </label>
-            <label className="flex items-center gap-2 text-sm font-medium text-slate-900">
-              <input
-                type="checkbox"
-                checked={draft.searchable}
-                onChange={e => setDraft({ ...draft, searchable: e.target.checked })}
-                className="w-4 h-4 accent-slate-900"
-              />
-              {t('members.profile.searchable')}
             </label>
             {failed && <p role="alert" className="text-sm text-red-700">{t('common.error')}</p>}
             <div className="flex justify-end gap-2">

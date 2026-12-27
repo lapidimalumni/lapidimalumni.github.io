@@ -4,7 +4,6 @@
 // role / field: what someone does. May be imported from LinkedIn.
 // open:         what someone wants right now. Only ever set by the member:
 //               guessing "looking for a job" could expose them to an employer.
-//               Also the list of subjects for board posts.
 //
 // Ids are stored in the database: relabel freely, but don't rename an id.
 
@@ -72,6 +71,10 @@ export const TAGS: Tag[] = [
 const byId = new Map(TAGS.map(tag => [tag.id, tag]))
 
 export const getTag = (id: string): Tag | undefined => byId.get(id)
+
+/** The two sides of the job board: open positions, and people looking for work. */
+export const JOB_TOPICS = ['hiring', 'job'] as const
+export type JobTopic = (typeof JOB_TOPICS)[number]
 
 /**
  * The professions offered in member search: broader than the role tags, so each
