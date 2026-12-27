@@ -4,6 +4,9 @@ import { getServiceClient } from '../_shared/supabase.ts'
 import { LIMITS, getTag } from '../_shared/tags.ts'
 import { cleanText, textLength } from '../_shared/text.ts'
 
+const EVENT_IMAGE_BUCKET = 'event-images'
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
 const json = (payload: unknown, status = 200) =>
   new Response(JSON.stringify(payload), {
     status,
@@ -246,6 +249,29 @@ serve(async (req) => {
 
       if (error) return json({ error: error.message }, 400)
       return json({ data: { event: saved } })
+    }
+
+    // The admin page always sends a downscaled JPEG (src/lib/image.ts).
+    if (action === 'upload-event-image') {
+      const encoded = body.image_base64
+      if (typeof encoded !== 'string' || encoded.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4) {
+        return json({ error: 'Image is missing or larger than 5 MB' }, 400)
+      }
+      let bytes: Uint8Array
+      try {
+        bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0))
+      } catch {
+        return json({ error: 'Invalid image' }, 400)
+      }
+      if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+        return json({ error: 'Image must be a JPEG' }, 400)
+      }
+
+      const bucket = supabase.storage.from(EVENT_IMAGE_BUCKET)
+      const path = `${crypto.randomUUID()}.jpg`
+      const { error } = await bucket.upload(path, bytes, { contentType: 'image/jpeg', cacheControl: '31536000' })
+      if (error) return json({ error: error.message }, 400)
+      return json({ data: { url: bucket.getPublicUrl(path).data.publicUrl } })
     }
 
     if (action === 'delete-event') {

@@ -171,6 +171,12 @@ WHERE NOT EXISTS (SELECT 1 FROM events);
 -- Migration for databases created before feedback links existed:
 ALTER TABLE events ADD COLUMN IF NOT EXISTS feedback_link TEXT;
 
+-- Event images uploaded from the admin console. Publicly readable by URL;
+-- no storage policies, so only the admin function (service role) can write.
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('event-images', 'event-images', TRUE)
+ON CONFLICT (id) DO NOTHING;
+
 -- ---------------------------------------------------------------------------
 -- Member directory and board (members edge function). Safe to re-run.
 -- ---------------------------------------------------------------------------

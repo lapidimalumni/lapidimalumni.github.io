@@ -4,6 +4,8 @@ import { useAuth } from '../hooks/useAuth'
 import { adminAction } from '../lib/api'
 import { User } from '../types/user'
 import { EventRow, isPastEvent } from '../data/events'
+import { EventImageField } from '../components/features/EventImageField'
+import { blobToBase64 } from '../lib/image'
 
 const SESSION_KEY = 'session_token'
 
@@ -12,6 +14,8 @@ type EventForm = Omit<EventRow, 'id' | 'registration_link' | 'recap_link' | 'fee
   registration_link: string
   recap_link: string
   feedback_link: string
+  /** Picked but not yet uploaded; replaces `image` on save */
+  image_file?: Blob
 }
 
 const emptyEvent: EventForm = {
@@ -135,7 +139,19 @@ export function Admin() {
     if (!eventForm) return
     setEventSaving(true)
     setEventStatus(null)
-    const result = await adminAction(sessionToken, 'save-event', { event: eventForm })
+    const { image_file, ...event } = eventForm
+    if (image_file) {
+      const upload = await adminAction(sessionToken, 'upload-event-image', { image_base64: await blobToBase64(image_file) })
+      if (upload.error || !upload.data) {
+        setEventSaving(false)
+        setEventStatus({ kind: 'error', text: `${t('admin.events.imageUploadFailed')} ${upload.error || ''}` })
+        return
+      }
+      event.image = (upload.data as { url: string }).url
+      // If saving fails below, a retry must not upload the image again.
+      setEventForm(event)
+    }
+    const result = await adminAction(sessionToken, 'save-event', { event })
     setEventSaving(false)
     if (result.error) {
       setEventStatus({ kind: 'error', text: result.error })
@@ -446,12 +462,12 @@ export function Admin() {
                             onChange={e => setEventForm({ ...eventForm, location_he: e.target.value })} />
                         </div>
                       </div>
-                      <div>
-                        <label className={eventLabel}>{t('admin.events.image')}</label>
-                        <input className={eventInput} dir="ltr" value={eventForm.image}
-                          onChange={e => setEventForm({ ...eventForm, image: e.target.value })} />
-                        <p className="text-xs text-slate-500 mt-1">{t('admin.events.imageHint')}</p>
-                      </div>
+                      <EventImageField
+                        url={eventForm.image}
+                        file={eventForm.image_file}
+                        inputClassName={eventInput}
+                        onChange={({ image, image_file }) => setEventForm(f => f && { ...f, image, image_file })}
+                      />
                       <div>
                         <label className={eventLabel}>{t('admin.events.registration')}</label>
                         <input className={eventInput} dir="ltr" type="url" placeholder="https://" value={eventForm.registration_link}

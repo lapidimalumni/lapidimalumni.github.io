@@ -189,6 +189,18 @@ supabase functions deploy admin
 supabase functions deploy get-session
 ```
 
+### Event images
+
+Images uploaded in the event form are shrunk in the browser and stored in the public `event-images` Storage bucket. To add it to an existing database, run this in the SQL Editor (it is also in `supabase/schema.sql`):
+
+```sql
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('event-images', 'event-images', TRUE)
+ON CONFLICT (id) DO NOTHING;
+```
+
+Then run `supabase functions deploy admin`. Do both before pushing the site, or uploads will fail.
+
 ## Member directory and board
 
 The members page has a board (asks and offers), member search, email lookup by
