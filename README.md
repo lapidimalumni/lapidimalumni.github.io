@@ -68,6 +68,9 @@ cp .env.example .env
 # Start development server
 npm run dev
 
+# Same, but with the real backend, signed in as a test member (once: node scripts/test-login.mjs)
+npm run dev:live
+
 # Build for production
 npm run build
 ```

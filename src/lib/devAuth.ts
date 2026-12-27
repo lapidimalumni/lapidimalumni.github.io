@@ -17,6 +17,14 @@ export const devAuthEnabled =
   typeof window !== 'undefined' &&
   LOCAL_HOSTS.includes(window.location.hostname)
 
+/**
+ * "npm run dev:live": the local site with the real backend, signed in as the
+ * test account (scripts/test-login.mjs saves its session). Dev server only.
+ */
+if (import.meta.env.DEV && import.meta.env.VITE_TEST_SESSION && LOCAL_HOSTS.includes(window.location.hostname)) {
+  localStorage.setItem('session_token', import.meta.env.VITE_TEST_SESSION)
+}
+
 // Set VITE_DEV_FAKE_ROLE=admin to also reach /admin.
 const role: User['role'] = import.meta.env.VITE_DEV_FAKE_ROLE === 'admin' ? 'admin' : 'alumni'
 

@@ -251,7 +251,7 @@ $$;
 -- p_tags:  the member must have all of them.
 -- p_terms: [{"like": "% word%", "tags": ["ai"]}], one per search word. Every
 --          word must appear in the headline or stand for one of the member's tags.
--- Ties are shuffled daily so the row limit doesn't always favour the same people.
+-- Shuffled daily so the same people aren't always on top. A NULL limit returns everyone.
 CREATE OR REPLACE FUNCTION public.search_members(p_tags TEXT[], p_terms JSONB, p_limit INTEGER)
 RETURNS TABLE (id UUID, full_name_en TEXT, full_name_he TEXT, cohort_start INTEGER, headline TEXT, tags TEXT[], total BIGINT)
 LANGUAGE sql

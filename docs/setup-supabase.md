@@ -206,8 +206,7 @@ Deploy these before pushing the site, or the new sections will show errors.
 - **Tags**, and the professions and areas offered in search, are fixed lists in
   `supabase/functions/_shared/tags.ts`. After
   changing it, redeploy `members` and `admin` and push the site.
-- **Limits**: 20 contacts shown per member per 24 hours (finding someone by full
-  name shows theirs), 24 search results, 3
+- **Limits**: 20 contacts shown per member per 24 hours, 3
   active posts per member, posts disappear after 60 days. Admins can delete any
   post from the members page.
 - **LinkedIn**: `scripts/roster/profiles.mjs` exports members without a

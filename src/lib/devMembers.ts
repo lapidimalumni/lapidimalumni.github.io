@@ -40,14 +40,14 @@ export function devMembers(action: string, payload: Record<string, unknown>): { 
       const areas = payload.areas as string[]
       const profession = getProfession(String(payload.profession))
       const named = people.filter(p => [p.full_name_en.toLowerCase(), p.full_name_he].includes(text))
-      if (named.length) return { data: { members: named.map(p => ({ ...p, contact: contactOf(p) })), total: named.length } }
+      if (named.length) return { data: { members: named } }
       const members = text || profession || areas.length
         ? people.filter(p =>
             p.headline.toLowerCase().includes(text) &&
             (!profession || profession.tags.some(tag => p.tags.includes(tag))) &&
             (!areas.length || areas.some(tag => p.tags.includes(tag))))
         : []
-      return { data: { members, total: members.length } }
+      return { data: { members } }
     }
     case 'lookup-contact': {
       const member = people.find(p => p.id === payload.member_id)

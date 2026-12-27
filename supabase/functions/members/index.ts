@@ -5,7 +5,6 @@ import { TAGS, JOB_TOPICS, LIMITS, getProfession, getTag } from '../_shared/tags
 import { cleanLink, cleanText, textLength } from '../_shared/text.ts'
 
 const LOOKUPS_PER_DAY = 20
-const MAX_RESULTS = 24
 const DAY_MS = 24 * 60 * 60 * 1000
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
@@ -133,7 +132,16 @@ serve(async (req) => {
       return json({ data: { searchable: body.searchable } })
     }
 
+    // Never includes contacts: those are looked up one at a time, up to the daily limit.
     if (action === 'search') {
+      const card = (m: MemberRow) => ({
+        id: m.id,
+        full_name_en: m.full_name_en,
+        full_name_he: m.full_name_he,
+        cohort_start: m.cohort_start,
+        headline: m.headline,
+        tags: m.tags.filter(getTag),
+      })
       const text = cleanText(body.text).slice(0, 100)
       const profession = typeof body.profession === 'string' ? getProfession(body.profession) : undefined
       const areas = Array.isArray(body.areas) ? body.areas : []
@@ -142,25 +150,17 @@ serve(async (req) => {
         !areas.every((id: unknown) => typeof id === 'string' && getTag(id)?.group === 'field')
       ) return refuse('invalid')
 
-      // A full name gets that person's record, whatever else is selected. It
-      // includes the contact, so it counts as a lookup; past the daily limit
-      // the record comes without it.
+      // A full name finds that person, whatever else is selected.
       if (text.includes(' ')) {
         const { data: matches } = await run(supabase.rpc('find_members_by_name', { p_name: text }))
         if (matches.length) {
-          const { data: profiles } = await run(
-            supabase.from('alumni').select('id, headline, tags').in('id', matches.map((m: { id: string }) => m.id))
+          const { data: members } = await run(
+            supabase.from('alumni')
+              .select('id, full_name_en, full_name_he, cohort_start, headline, tags')
+              .in('id', matches.map((m: { id: string }) => m.id))
+              .order('cohort_start')
           )
-          const showContact = await countLookup()
-          return json({
-            data: {
-              members: matches.map(({ contact, ...m }: MemberRow & { contact: string }) => {
-                const { headline, tags } = profiles.find((p: MemberRow) => p.id === m.id)
-                return { ...m, headline, tags: tags.filter(getTag), ...(showContact && { contact }) }
-              }),
-              total: matches.length,
-            },
-          })
+          return json({ data: { members: members.map(card) } })
         }
       }
 
@@ -173,24 +173,12 @@ serve(async (req) => {
         ...(areas.length ? [anyOf(areas)] : []),
       ]
       // No "list everyone": something has to be asked for.
-      if (!terms.length) return json({ data: { members: [], total: 0 } })
+      if (!terms.length) return json({ data: { members: [] } })
 
       const { data: rows } = await run(
-        supabase.rpc('search_members', { p_tags: [], p_terms: terms, p_limit: MAX_RESULTS })
+        supabase.rpc('search_members', { p_tags: [], p_terms: terms, p_limit: null })
       )
-      return json({
-        data: {
-          members: rows.map((m: MemberRow) => ({
-            id: m.id,
-            full_name_en: m.full_name_en,
-            full_name_he: m.full_name_he,
-            cohort_start: m.cohort_start,
-            headline: m.headline,
-            tags: m.tags.filter(getTag),
-          })),
-          total: rows[0]?.total ?? 0,
-        },
-      })
+      return json({ data: { members: rows.map(card) } })
     }
 
     // By id, from a search result or a post.

@@ -12,8 +12,6 @@ export interface MemberResult extends MemberName {
   id: string
   headline: string
   tags: string[]
-  /** Only when found by full name, within the daily limit. */
-  contact?: string
 }
 
 export interface MemberProfile {
@@ -57,7 +55,7 @@ export const saveProfile = ({ headline, tags, contact }: MemberProfile) =>
 export const setSearchable = (searchable: boolean) =>
   call<{ searchable: boolean }>('set-searchable', { searchable })
 export const searchMembers = (text: string, profession: string, areas: string[]) =>
-  call<{ members: MemberResult[]; total: number }>('search', { text, profession, areas })
+  call<{ members: MemberResult[] }>('search', { text, profession, areas })
 export const lookupContact = (memberId: string) =>
   call<{ contact: string | null }>('lookup-contact', { member_id: memberId })
 export const listPosts = () => call<{ posts: MemberPost[] }>('list-posts')

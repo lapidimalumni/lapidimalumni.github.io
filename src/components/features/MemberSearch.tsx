@@ -3,7 +3,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLanguage } from '../../hooks/useLanguage'
 import { getProfession, PROFESSIONS, TAGS } from '../../data/tags'
 import { MemberResult, searchMembers } from '../../lib/members'
-import { ContactButton, ContactValue } from './MemberContact'
+import { ContactButton } from './MemberContact'
 import { TagChip } from './TagChip'
 
 const AREAS = TAGS.filter(tag => tag.group === 'field')
@@ -16,7 +16,7 @@ export function MemberSearch({ action }: { action?: ReactNode }) {
   const [professionId, setProfessionId] = useState('')
   const [areas, setAreas] = useState<string[]>([])
   const [allAreas, setAllAreas] = useState(false)
-  const [results, setResults] = useState<{ members: MemberResult[]; total: number } | null>(null)
+  const [results, setResults] = useState<MemberResult[] | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function MemberSearch({ action }: { action?: ReactNode }) {
     const timer = setTimeout(async () => {
       const { data } = await searchMembers(query, professionId, areas)
       if (stale) return
-      setResults(data ?? null)
+      setResults(data?.members ?? null)
       setFailed(!data)
     }, 300)
     return () => {
@@ -123,23 +123,16 @@ export function MemberSearch({ action }: { action?: ReactNode }) {
 
         <div role="status">
           {failed && <p className="mt-4 text-sm text-red-700">{t('common.error')}</p>}
-          {results?.members.length === 0 && <p className="mt-4 text-sm text-slate-600">{t('members.search.none')}</p>}
-          {results && results.total > results.members.length && (
-            <p className="mt-4 text-xs text-slate-500"><bdi>{results.members.length} / {results.total}</bdi></p>
-          )}
+          {results?.length === 0 && <p className="mt-4 text-sm text-slate-600">{t('members.search.none')}</p>}
         </div>
-        {results && results.members.length > 0 && (
+        {results && results.length > 0 && (
           <ul className="mt-4 divide-y divide-slate-100 max-h-[32rem] overflow-y-auto">
-            {results.members.map(m => (
+            {results.map(m => (
               <li key={m.id} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="font-semibold text-slate-900">{language === 'he' ? m.full_name_he : m.full_name_en}</span>
                   <span className="text-xs text-slate-500">{m.cohort_start}</span>
-                  {(m.contact || m.id !== user?.id) && (
-                    <span className="ms-auto">
-                      {m.contact ? <ContactValue contact={m.contact} /> : <ContactButton memberId={m.id} />}
-                    </span>
-                  )}
+                  {m.id !== user?.id && <span className="ms-auto"><ContactButton memberId={m.id} /></span>}
                 </div>
                 {m.headline && <p dir="auto" className="text-sm text-slate-600 mt-1 break-words">{m.headline}</p>}
                 <div className="flex flex-wrap gap-1.5 mt-2">
